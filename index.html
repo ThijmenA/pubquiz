@@ -299,7 +299,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='10 dec, 19:50';
+const VERSION='10 dec, 19:55';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -752,7 +752,7 @@ const Host={timer:null,pubT:null,
     else if(ph==='end'){this.podium(M);primary=''}
     const timed=(ph==='question'||ph==='vote')&&G.deadline;
     B.innerHTML=`${timed?`<svg class="timer" id="hTimer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,250,240,.15)" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="#f4b73b" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276 276"/><text x="50" y="62" text-anchor="middle" font-size="34"></text></svg><button class="btn sm ghost" id="hMore">+15 s</button>`:''}
-      <span class="sp"></span>${ph==='question'||ph==='vote'?`<span class="mute">Spatie = verder</span>`:''}${ph==='reveal'&&G.qi<G.quiz.qs.length-1?`<span class="mute">Spatie = volgende · T = tussenstand</span><button class="btn ghost" id="hSc">Tussenstand</button>`:''}${primary?`<button class="btn gold" id="hNext">${primary} →</button>`:`<a class="btn gold" href="#host">Nieuwe quiz</a>`}`;
+      <span class="sp"></span>${ph==='reveal'&&G.qi<G.quiz.qs.length-1?`<button class="btn ghost" id="hSc">Tussenstand</button>`:''}${primary?`<button class="btn gold" id="hNext">${primary} →</button>`:`<a class="btn gold" href="#host">Nieuwe quiz</a>`}`;
     const nx=$('#hNext');if(nx)nx.onclick=()=>this.next();const sc=$('#hSc');if(sc)sc.onclick=()=>this.toScores();const mo=$('#hMore');if(mo)mo.onclick=()=>{G.deadline+=15000;this.publish()};if(timed)this.drawTimer(G.deadline-Date.now())},
   board(M,title){const rows=Object.entries(G.players).map(([i,p])=>({i,p,s:this.score(i),d:G.hist[G.qi]?.[i]?.p||0})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...rows.map(r=>r.s));
     M.innerHTML=`<h2 class="h-q" style="font-size:clamp(26px,3vw,48px)">${title}</h2><div class="board">${rows.slice(0,10).map((r,k)=>`<div class="brow"><span class="rk">${k+1}</span><div class="bw"><div class="bf" style="width:0;background:${colOf(r.p.c)}" data-w="${r.s/mx*100}"></div><span class="nm">${av(r.p.n,r.p.c)}${esc(r.p.n)}</span></div><span class="sc">${r.d?`<span class="dl">+${fmt(r.d)}</span>`:''}${fmt(r.s)}</span></div>`).join('')}</div>${rows.length>10?`<p class="mute">en nog ${rows.length-10} spelers</p>`:''}`;
@@ -761,7 +761,6 @@ const Host={timer:null,pubT:null,
     M.innerHTML=`<h2 class="h-q" style="text-align:center;max-width:none">${rows[0]?esc(rows[0].p.n)+' wint!':'Einde'}</h2><div class="pod">${o.map((r,k)=>r?`<div><div class="who">${av(r.p.n,r.p.c,52)}<br>${esc(r.p.n)}<br><span class="slab" style="color:var(--gold)">${fmt(r.s)}</span></div><div class="blk" style="height:${h[k]*0.32}vh;background:${col[k]};animation-delay:${[.4,.9,0][k]}s">${nr[k]}</div></div>`:'<div></div>').join('')}</div>`},
   qr(url){const el=$('#hQR');if(!el)return;if(!url||!window.qrcode){el.style.display='none';return}try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){el.style.display='none'}}};
 function joinUrl(code){if(IN_CLAUDE)return ARTIFACT_URL?ARTIFACT_URL+'#join-'+code:'';return location.href.split('#')[0]+'#join-'+code}
-document.addEventListener('keydown',e=>{if(!$('#v-host').classList.contains('on')||!G)return;if(e.target.matches('input,textarea,select'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();Sfx.init();if(G.phase!=='end')Host.next()}if(e.key==='t'||e.key==='T')Host.toScores()});
 $('#hsList').onclick=e=>{const d=e.target.closest('[data-id]');if(d)Host.newGame(Store.get(d.dataset.id))};
 $('#hSnd').onclick=()=>{Sfx.on=!Sfx.on;LS.set('pq.sfx',Sfx.on);Sfx.init();Sfx.btns();if(Sfx.on)Sfx.play('answer')};
 $('#hMus').onclick=()=>{Sfx.mus=!Sfx.mus;LS.set('pq.mus',Sfx.mus);Sfx.init();Sfx.btns();Sfx.music(Sfx.mus&&G&&(G.phase==='question'||G.phase==='vote'))};Sfx.btns();
