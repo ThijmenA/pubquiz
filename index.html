@@ -80,7 +80,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
   </div>
   <div id="modeInfo"></div>
   <div class="cards">
-    <div class="card"><h2>Quiz maken</h2><p>Vragen schrijven, kaartpunten aanklikken, afbeeldingen toevoegen of Claude een ronde laten bedenken.</p><div class="row"><a class="btn gold" href="#maker">Open quizmaker</a></div></div>
+    <div class="card"><h2>Quiz maken</h2><p id="mkCard">Vragen schrijven, kaartpunten aanklikken en afbeeldingen toevoegen. Alles blijft op dit apparaat.</p><div class="row"><a class="btn gold" href="#maker">Open quizmaker</a></div></div>
     <div class="card"><h2>Presenteren</h2><p>Kies een quiz en open de lobby op de tv of beamer. Spelers scannen de QR-code of typen de code.</p><div class="row"><a class="btn gold" href="#host">Start als quizmaster</a></div></div>
     <div class="card"><h2>Meedoen</h2><p>Op je telefoon: vul de code van het scherm in en je naam.</p><div class="row"><input id="homeCode" maxlength="4" placeholder="CODE" autocapitalize="characters" style="text-transform:uppercase;font-weight:800;letter-spacing:.2em"><button class="btn gold" id="homeJoin">Doe mee</button></div></div>
   </div>
@@ -452,6 +452,35 @@ fill:{name:'Maak het af',blurb:'Iedereen vult de zin zo grappig mogelijk aan, da
   playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Welke vind jij het best? (je eigen staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){const c=voteEntries(G),r={};for(const e of G.entries){const v=c[e.i]||0;r[e.pid]={p:100+250*v,ok:v>0,t:v?`${v} stem${v>1?'men':''} voor jouw antwoord`:'Geen stemmen, maar wel 100 punten voor de moeite'}}return r},
   reveal(q,G,res,el){const c=voteEntries(G);el.innerHTML=`<div class="entries">${G.entries.slice().sort((a,b)=>(c[b.i]||0)-(c[a.i]||0)).map(e=>`<div class="ent">${esc(e.v)}<div class="by"><span>${esc(nameOf(G,e.pid))}</span><b>${c[e.i]||0} ★</b></div></div>`).join('')}</div>`}},
+bluf:{name:'Bluf-ronde',blurb:'Eén echt antwoord tussen geloofwaardige nep-antwoorden. Claude kan de nep-antwoorden bedenken.',
+  def:()=>({text:'',real:'',fakes:'',time:30}),
+  edit:q=>`${field('Het echte antwoord','real',q.real)}${area('Nep-antwoorden, één per regel (2 tot 5)','fakes',q.fakes,'Klinkt echt, maar klopt niet')}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="edBluf" hidden>Laat Claude nep-antwoorden bedenken</button><span class="mute" id="edBS" style="font-size:14px"></span></div>`,
+  after(q0,el,save,getQ){const b=$('#edBluf',el);use('sample').then(sm=>{if(!sm)return;b.hidden=false;b.onclick=async()=>{const q=getQ();if(!q.text.trim()||!String(q.real).trim()){toast('Vul eerst de vraag en het echte antwoord in');return}b.disabled=true;$('#edBS').textContent='Claude bedenkt bluf…';
+    try{const a=await sm.json(`Dit is een pubquiz bluf-ronde. Vraag: "${q.text}". Het echte antwoord is: "${q.real}". Bedenk 4 nep-antwoorden in het Nederlands die even geloofwaardig klinken als het echte antwoord, in dezelfde vorm en ongeveer even lang, maar die zeker niet kloppen. Antwoord met alleen een JSON-array van 4 strings.`,{cache:false});
+      const f=(Array.isArray(a)?a:[]).map(x=>String(x).trim()).filter(Boolean).slice(0,5);if(!f.length)throw 0;q.fakes=f.join('\n');$('[data-k=fakes]',el).value=q.fakes;save();$('#edBS').textContent='Klaar. Pas ze gerust aan.'}
+    catch(e){$('#edBS').textContent=e&&e.code==='not_granted'?'Geen toestemming voor Claude.':'Lukte niet, probeer nog eens.'}b.disabled=false}})},
+  prep(q,G){const f=String(q.fakes).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5);const all=shuffle([{t:String(q.real).trim(),ok:1},...f.map(t=>({t}))]);G.bopts=all.map(x=>x.t);G.bok=all.findIndex(x=>x.ok)},
+  pub:(q,G)=>({opts:G.bopts}),
+  host:(q,G)=>`<div class="entries">${G.bopts.map((o,k)=>`<div class="ent"><span class="lt">${LET[k]}</span>${esc(o)}</div>`).join('')}</div>`,
+  play(q,S,send,el){el.innerHTML=`<div class="list-btn">${S.q.opts.map((o,k)=>`<button data-i="${k}"><b class="k" style="margin:0">${LET[k]}</b>${esc(o)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(+b.dataset.i)}},
+  score(q,G){const r={};for(const[pid,a]of Object.entries(G.ans)){const ok=a.v===G.bok;r[pid]={p:ok?Math.round(600+400*timeFac(G,q,a.t)):0,ok,t:ok?'Goed! Je trapte er niet in.':'Gebluft! Het was: '+G.bopts[G.bok]}}return r},
+  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.ans))(by[a.v]=by[a.v]||[]).push(nameOf(G,pid));
+    el.innerHTML=`<div class="entries">${G.bopts.map((o,k)=>`<div class="ent" style="${k===G.bok?'background:var(--gold);color:#2a1d00':'opacity:.8'}"><span class="lt" style="${k===G.bok?'background:var(--ink)':''}">${LET[k]}</span>${esc(o)}<div class="by"><span>${k===G.bok?'Het echte antwoord':'Bluf'}</span><b>${esc((by[k]||[]).join(', '))}</b></div></div>`).join('')}</div>`}},
+dict:{name:'Woordenboekspel',blurb:'Een onbekend woord: iedereen verzint een betekenis, daarna raadt de zaal welke de echte is.',vote:true,
+  def:()=>({text:'Wat betekent dit woord?',word:'',real:'',time:90,vtime:45}),
+  edit:q=>`${field('Het onbekende woord','word',q.word)}${area('De echte betekenis (zoals in het woordenboek)','real',q.real)}<div class="grid2">${field('Stemtijd (seconden)','vtime',q.vtime,'number','data-num min="5"')}</div><p class="mute" style="font-size:14px">Schrijf de echte betekenis in dezelfde stijl als je gasten zouden doen, dan valt hij minder op.</p>`,
+  pub:q=>({word:q.word}),
+  host:q=>`<div class="ans" style="font-size:clamp(46px,7vw,124px)">${esc(q.word)}</div><p class="h-sub" style="margin:0">Verzin op je telefoon een overtuigende betekenis.</p>`,
+  play(q,S,send,el){el.innerHTML=`<div class="ans" style="font-size:38px;margin-bottom:10px;word-break:break-word">${esc(S.q.word)}</div><textarea id="pIn" maxlength="160" placeholder="Verzin een overtuigende betekenis"></textarea><button class="btn gold" id="pGo" style="width:100%;margin-top:12px">Verstuur</button>`;$('#pGo').onclick=()=>{const v=$('#pIn').value.trim();if(v)send(v)}},
+  entries:(q,G)=>[...Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v})),{pid:'__real',v:String(q.real).trim()}],
+  hostVote:(q,G)=>`<div class="ans" style="font-size:clamp(30px,4vw,64px)">${esc(q.word)}</div><div class="entries">${G.entries.map((e,k)=>`<div class="ent"><span class="lt">${LET[k]}</span>${esc(e.v)}</div>`).join('')}</div>`,
+  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<div class="ans" style="font-size:30px;margin-bottom:6px">${esc(S.q.word)}</div><p class="mute" style="margin-top:0">Welke betekenis is de echte? (die van jou staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
+  score(q,G){const real=G.entries.find(e=>e.pid==='__real'),r={},c=voteEntries(G);const get=pid=>r[pid]=r[pid]||{p:0,ok:false,t:[]};
+    for(const[pid,a]of Object.entries(G.votes)){if(real&&a.v===real.i){const x=get(pid);x.p+=1000;x.ok=true;x.t.push('Je koos de echte betekenis!')}else get(pid).t.push('Mis, dat was een bluf.')}
+    for(const e of G.entries){if(e.pid==='__real')continue;const n=c[e.i]||0,x=get(e.pid);x.p+=500*n;if(n)x.t.push(`${n} speler${n>1?'s':''} trapte${n>1?'n':''} in jouw betekenis.`)}
+    for(const x of Object.values(r))x.t=x.t.join(' ')||'Geen punten deze keer.';return r},
+  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(nameOf(G,pid));const list=G.entries.slice().sort((a,b)=>(b.pid==='__real')-(a.pid==='__real')||(by[b.i]||[]).length-(by[a.i]||[]).length);
+    el.innerHTML=`<div class="ans" style="font-size:clamp(28px,3.4vw,56px)">${esc(q.word)}</div><div class="entries">${list.map(e=>{const real=e.pid==='__real';return`<div class="ent" style="${real?'background:var(--gold);color:#2a1d00':''}">${esc(e.v)}<div class="by"><span>${real?'De echte betekenis':'Verzonnen door '+esc(nameOf(G,e.pid))}</span><b>${(by[e.i]||[]).length} ★</b></div>${(by[e.i]||[]).length?`<div class="by" style="justify-content:flex-start">Gekozen door ${esc(by[e.i].join(', '))}</div>`:''}</div>`}).join('')}</div>`}},
 draw:{name:'Teken het na',blurb:'Teken een opdracht of voorbeeld na. De zaal stemt, of Claude jureert.',vote:true,
   def:()=>({text:'Teken een fiets (zonder te spieken!)',time:75,vtime:30,judge:'vote'}),
   edit:q=>`<div class="grid2">${field('Stemtijd (seconden)','vtime',q.vtime,'number','data-num min="5"')}<div><label class="f">Wie beoordeelt?</label><select data-k="judge"><option value="vote" ${q.judge!=='ai'?'selected':''}>De spelers stemmen</option><option value="ai" ${q.judge==='ai'?'selected':''}>Claude jureert (alleen in Claude)</option></select></div></div><p class="mute" style="font-size:14px">Tip: voeg hieronder een afbeelding toe als voorbeeld; die staat dan op het grote scherm om na te tekenen.</p>`,
@@ -484,6 +513,8 @@ const SAMPLE={id:'voorbeeld',title:'Voorbeeldquiz',builtin:true,qs:[
  {id:'s7',type:'who',text:'Wie van ons wordt het eerst miljonair?',subj:'',time:25},
  {id:'s8',type:'rank',text:'Zet iedereen op volgorde: wie staat op zaterdag het vroegst op?',subj:'',time:45},
  {id:'s9',type:'fill',text:'Maak af: "Het geheim van een goed feestje is …"',time:60,vtime:30},
+ {id:'s11',type:'bluf',text:'Wat betekent het Engelse woord "petrichor"?',real:'De geur van regen op droge aarde',fakes:'De angst voor stenen en rotsen\nEen gesteente dat onder hoge druk ontstaat\nHet knisperende geluid van een kampvuur',time:30},
+ {id:'s12',type:'dict',text:'Wat betekent dit woord?',word:'kwispedoor',real:'Een spuwbakje, vroeger gebruikt om in te spugen',time:90,vtime:45},
  {id:'s10',type:'draw',text:'Teken een fiets (zonder te spieken!)',time:75,vtime:30,judge:'vote'}]};
 
 /* ---------------- opslag van quizzen ---------------- */
@@ -523,15 +554,25 @@ const RoomT={name:'claude',r:null,v:0,last:null,buf:{},
     this.r.on('st',m=>{const d=m.data;if(!d||typeof d.d!=='string')return;const b=this.buf[d.v]=this.buf[d.v]||{n:d.n,p:[]};b.p[d.i]=d.d;if(b.p.filter(x=>x!=null).length===b.n){try{const S=JSON.parse(b.p.join(''));onStatus('claude');onS(S)}catch(e){}for(const k in this.buf)if(+k<=d.v)delete this.buf[k]}});
     if(this.pend)this.push(this.pend)},
   push(m){this.pend=m;if(this.r)this.r.presence({pq:m}).catch(e=>console.warn(e))},stop(){this.r&&this.r.leave();this.r=null}};
-const PeerT={name:'internet',peer:null,conns:new Set(),c:null,last:null,
+const PeerT={name:'internet',peer:null,conns:new Set(),c:null,last:null,dead:false,
   lib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})},
-  async hostStart(code,onMe,onLeft){await this.lib();this.peer=new Peer('pubquiz-'+code.toLowerCase()+'-host');this.peer.on('error',e=>{if(e.type==='unavailable-id')toast('Deze code is al in gebruik, maak een nieuwe');console.warn(e)});
-    this.peer.on('connection',c=>{this.conns.add(c);c.on('data',d=>{if(d&&d.t==='me')onMe(d.me,'peer')});c.on('open',()=>this.last&&c.send({t:'s',S:this.last}));c.on('close',()=>this.conns.delete(c))})},
-  pub(S){this.last=S;for(const c of this.conns)if(c.open)c.send({t:'s',S})},
-  async join(code,onS,onStatus){await this.lib();const go=()=>{if(!this.peer||this.peer.destroyed){this.peer=new Peer();this.peer.on('error',e=>{if(e.type==='peer-unavailable')onStatus('geen-host')})}
-      const start=()=>{const c=this.peer.connect('pubquiz-'+code.toLowerCase()+'-host',{reliable:true});this.c=c;c.on('open',()=>{onStatus('internet');if(this.pend)c.send({t:'me',me:this.pend})});c.on('data',d=>{if(d&&d.t==='s')onS(d.S)});c.on('close',()=>{setTimeout(go,2500)})};
-      if(this.peer.open)start();else this.peer.once('open',start)};go()},
-  push(m){this.pend=m;if(this.c&&this.c.open)this.c.send({t:'me',me:m})},stop(){this.peer&&this.peer.destroy();this.peer=null;this.conns.clear()}};
+  keep(p){p.on('disconnected',()=>{if(!this.dead&&!p.destroyed)setTimeout(()=>{try{if(p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
+    p.on('error',e=>{console.warn('peer',e.type);if(['network','server-error','socket-error','socket-closed'].includes(e.type)&&!this.dead)setTimeout(()=>{try{if(p.disconnected&&!p.destroyed)p.reconnect()}catch(err){}},3000)})},
+  async hostStart(code,onMe){this.dead=false;try{await this.lib()}catch(e){toast('De verbinding met internet lukt niet. Is de laptop online?');throw e}
+    const p=new Peer('pubquiz-'+code.toLowerCase()+'-host');this.peer=p;this.keep(p);
+    p.on('error',e=>{if(e.type==='unavailable-id')toast('Deze code is net bezet. Ga terug en open de lobby opnieuw.')});
+    p.on('connection',c=>{this.conns.add(c);c.on('data',d=>{if(d&&d.t==='me')onMe(d.me,'peer')});c.on('open',()=>this.last&&c.send({t:'s',S:this.last}));c.on('close',()=>this.conns.delete(c));c.on('error',()=>this.conns.delete(c))})},
+  pub(S){this.last=S;for(const c of this.conns)if(c.open)try{c.send({t:'s',S})}catch(e){}},
+  async join(code,onS,onStatus){this.dead=false;try{await this.lib()}catch(e){onStatus('geen-internet');return}
+    const hid='pubquiz-'+code.toLowerCase()+'-host';let fails=0;const p=new Peer();this.peer=p;this.keep(p);
+    const connect=()=>{if(this.dead||p.destroyed)return;const c=p.connect(hid,{reliable:true});this.c=c;let opened=false;
+      const retry=d=>{if(this.c!==c||this.dead)return;this.c=null;try{c.close()}catch(e){}setTimeout(connect,d)};
+      c.on('open',()=>{opened=true;fails=0;onStatus('internet');if(this.pend)c.send({t:'me',me:this.pend})});
+      c.on('data',d=>{if(d&&d.t==='s')onS(d.S)});c.on('close',()=>retry(1500));c.on('error',()=>retry(2500));
+      setTimeout(()=>{if(!opened&&this.c===c){fails++;if(fails>=2)onStatus('geen-host');retry(500)}},8000)};
+    p.on('error',e=>{if(e.type==='peer-unavailable'){fails++;if(fails>=2)onStatus('geen-host');if(this.c&&!this.c.open){const c=this.c;this.c=null;try{c.close()}catch(err){}setTimeout(connect,2500)}}});
+    let first=true;p.on('open',()=>{if(first){first=false;connect()}})},
+  push(m){this.pend=m;if(this.c&&this.c.open)try{this.c.send({t:'me',me:m})}catch(e){}},stop(){this.dead=true;this.peer&&this.peer.destroy();this.peer=null;this.c=null;this.conns.clear()}};
 
 /* =====================================================================
    QUIZMAKER
@@ -564,7 +605,7 @@ const Maker={quiz:null,sel:0,
   io(){const ro=this.quiz.builtin||this.quiz.ro;const m=modal(`<h2 style="font-size:28px">Opslaan en openen</h2>
       <p class="mute">Een quiz is één klein bestand (.json). Download het om te bewaren, te delen of op je eigen website te zetten.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="ioDl">Download “${esc(slug(this.quiz.title))}.json”</button><label class="btn">Open een quizbestand<input type="file" accept=".json,application/json" id="ioF" hidden multiple></label></div>
-      ${MODE==='claude'?`<p class="mute" style="font-size:14px">Speel je liever via je eigen website? Zet het bestand daar in de map <b>quizzes/</b>.</p>`:`<p class="mute" style="font-size:14px">Op je GitHub-website: zet het bestand in de map <b>quizzes/</b> van je repository. Na een minuutje staat de quiz vanzelf bij Presenteren, op elk apparaat.</p>`}
+      <p class="mute" style="font-size:14px">Spelen via je eigen website? Kies daar bij Presenteren <b>Speel een quizbestand</b>. Het bestand blijft op je laptop en komt niet online. (Alleen quizzen die openbaar mogen kun je in de map <b>quizzes/</b> van je repository zetten.)</p>
       <details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Of kopieer en plak als tekst</summary><textarea id="ioT" style="min-height:140px;font-family:monospace;font-size:13px;margin-top:8px">${esc(JSON.stringify(this.quiz))}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="ioC">Kopieer</button><button class="btn sm" id="ioI">Importeer geplakte tekst</button></div></details>
       ${ro?'':'<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)"><button class="btn sm ghost" id="ioD">Verwijder deze quiz van dit apparaat</button></div>'}`);
     const take=(q,silent)=>{cleanQuiz(q);q.id=uid();Store.save(q);this.quiz=q;LS.set('pq.lastQuiz',q.id);this.sel=0;if(!silent){closeModal();this.render()}};
@@ -613,7 +654,7 @@ const Host={timer:null,pubT:null,
     const sv=LS.get('pq.game');$('#hsResume').innerHTML=sv&&sv.phase!=='end'&&Date.now()-(sv.saved||0)<6*3600e3?`<button class="btn" id="hsRes">Hervat spel ${esc(sv.code)} (${esc(sv.quiz.title)}, vraag ${sv.qi+1})</button>`:'';
     const r=$('#hsRes');if(r)r.onclick=()=>{G=sv;for(const p of Object.values(G.players))p.on=false;this.start()}},
   newGame(quiz){if(!quiz.qs.length){toast('Deze quiz heeft nog geen vragen');return}G={code:mkCode(),quiz:JSON.parse(JSON.stringify(quiz)),qi:-1,phase:'lobby',players:{},ans:{},votes:{},hist:{},entries:[],subj:[],key:'',t0:0,deadline:0,scoresEach:$('#hsScores').checked};this.start()},
-  start(){location.hash='#host-'+G.code;show('host');Net.stop();Net.host(G.code,(m,via)=>this.onMe(m,via),pid=>{const p=G.players[pid];if(p&&p.via==='room'){p.on=false;this.changed()}});
+  start(){keepAwake();location.hash='#host-'+G.code;show('host');Net.stop();Net.host(G.code,(m,via)=>this.onMe(m,via),pid=>{const p=G.players[pid];if(p&&p.via==='room'){p.on=false;this.changed()}});
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),250);this.hb=setInterval(()=>this.publish(),3000);this.render()},
   q(){return G.quiz.qs[G.qi]},
   onMe(m,via){if(!m||typeof m.pid!=='string'||m.pid.length>40)return;const n=String(m.n||'').slice(0,20).trim();if(!n)return;let p=G.players[m.pid];const isNew=!p;
@@ -621,7 +662,7 @@ const Host={timer:null,pubT:null,
     let rec=false;if(m.a&&m.a.k===G.key&&(G.phase==='question'||G.phase==='vote')){const b=G.phase==='vote'?G.votes:G.ans;if(!(m.pid in b)&&this.valid(m.a.v,m.pid)){b[m.pid]={v:m.a.v,t:Date.now()-G.t0};rec=true}}
     if(isNew||rec||!wasOn)this.changed(rec);},
   valid(v,pid){const q=this.q();if(!q)return false;if(G.phase==='vote'){const e=G.entries.find(e=>e.i===v);return!!e&&e.pid!==pid}
-    switch(q.type){case'mc':return Number.isInteger(v)&&v>=0&&v<4;case'open':case'fill':return typeof v==='string'&&v.length<=140;case'num':return typeof v==='number'&&isFinite(v);case'map':return v&&isFinite(v.lat)&&isFinite(v.lon);case'rank':return Array.isArray(v)&&v.length<=60&&v.every(x=>typeof x==='string');case'who':return typeof v==='string'&&G.subj.some(s=>s.i===v);case'draw':return typeof v==='string'&&v.length<=3600}return false},
+    switch(q.type){case'mc':return Number.isInteger(v)&&v>=0&&v<4;case'dict':return typeof v==='string'&&v.length<=200;case'bluf':return Number.isInteger(v)&&v>=0&&v<(G.bopts||[]).length;case'open':case'fill':return typeof v==='string'&&v.length<=140;case'num':return typeof v==='number'&&isFinite(v);case'map':return v&&isFinite(v.lat)&&isFinite(v.lon);case'rank':return Array.isArray(v)&&v.length<=60&&v.every(x=>typeof x==='string');case'who':return typeof v==='string'&&G.subj.some(s=>s.i===v);case'draw':return typeof v==='string'&&v.length<=3600}return false},
   online(){return Object.entries(G.players).filter(([,p])=>p.on)},
   changed(rec){this.publish();this.render(true);if(rec&&(G.phase==='question'||G.phase==='vote')){const b=G.phase==='vote'?G.votes:G.ans,on=this.online();const need=G.phase==='vote'?on.filter(([id])=>G.entries.some(e=>e.pid!==id)):on;if(on.length&&need.every(([id])=>id in b)){clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(G.phase==='question'||G.phase==='vote')this.next()},900)}}},
   tick(){if(!G)return;const now=Date.now();for(const p of Object.values(G.players))if(p.via!=='room'&&p.on&&now-(p.seen||0)>10000){p.on=false;this.changed()}
@@ -637,15 +678,15 @@ const Host={timer:null,pubT:null,
       got:Object.keys(ph==='vote'?G.votes:G.ans)}},
   publish(){if(!G)return;clearTimeout(this.pubT);this.pubT=setTimeout(()=>{Net.publish(this.pub());const s={...G,saved:Date.now()};LS.set('pq.game',s)},60)},
   setPhase(ph,secs){G.phase=ph;G.key=(ph==='question'||ph==='vote')?G.qi+':'+ph+':'+uid():'';G.deadline=secs>0?Date.now()+secs*1000:0;G.t0=Date.now();this.publish();this.render()},
-  ask(i){G.qi=i;G.ans={};G.votes={};G.entries=[];G.ai=null;G.ovr=null;const q=this.q();G.subj=(q.type==='rank'||q.type==='who')?subjectsOf(q,G):[];
-    if((q.type==='rank'||q.type==='who')&&G.subj.length<2){toast('Voor deze vraag zijn minstens 2 namen nodig; vraag overgeslagen');G.hist[i]={};return this.ask2(i+1)}this.setPhase('question',+q.time||0)},
+  ask(i){G.qi=i;G.ans={};G.votes={};G.entries=[];G.ai=null;G.ovr=null;G.bopts=null;G.bok=-1;const q=this.q();G.subj=(q.type==='rank'||q.type==='who')?subjectsOf(q,G):[];
+    if((q.type==='rank'||q.type==='who')&&G.subj.length<2){toast('Voor deze vraag zijn minstens 2 namen nodig; vraag overgeslagen');G.hist[i]={};return this.ask2(i+1)}if(TYPES[q.type].prep)TYPES[q.type].prep(q,G);this.setPhase('question',+q.time||0)},
   ask2(i){if(i>=G.quiz.qs.length){this.setPhase('end');return}this.ask(i)},
   async next(){clearTimeout(this.autoT);const q=this.q(),T=q&&TYPES[q.type];
     switch(G.phase){
       case'lobby':return this.ask(0);
-      case'question':if(T.vote&&Object.keys(G.ans).length){G.entries=shuffle(Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v}))).map((e,k)=>({...e,i:'e'+k}));
+      case'question':if(T.vote&&Object.keys(G.ans).length){G.entries=shuffle(T.entries?T.entries(q,G):Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v}))).map((e,k)=>({...e,i:'e'+k}));
           if(q.type==='draw'&&q.judge==='ai'&&await use('sample')){this.setPhase('judge');return this.judge()}
-          if(Object.keys(G.ans).length<2&&this.online().length<2){return this.reveal()}return this.setPhase('vote',+q.vtime||30)}return this.reveal();
+          if(!T.entries&&Object.keys(G.ans).length<2&&this.online().length<2){return this.reveal()}return this.setPhase('vote',+q.vtime||30)}return this.reveal();
       case'vote':case'judge':return this.reveal();
       case'reveal':if(G.scoresEach||G.qi===G.quiz.qs.length-1)return this.setPhase(G.qi===G.quiz.qs.length-1?'end':'scores');return this.ask2(G.qi+1);
       case'scores':return this.ask2(G.qi+1);}},
@@ -702,7 +743,7 @@ const Play={
     $('.colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;me.c=b.dataset.c;$$('.colors button').forEach(x=>x.classList.toggle('on',x===b))};
     $('#jGo').onclick=()=>{const c=$('#jCode').value.trim().toUpperCase(),n=$('#jName').value.trim();if(c.length!==4){toast('De code heeft 4 letters');return}if(!n){toast('Vul je naam in');return}me.n=n;LS.set('pq.me',me);this.join(c)};
     if(!code)$('#jCode').focus();else if(!me.n)$('#jName').focus()},
-  join(code){pCode=code;if(location.hash!=='#join-'+code)history.replaceState(null,'','#join-'+code);PS=null;pRk='';pStatus='';Net.stop();
+  join(code){pCode=code;keepAwake();if(location.hash!=='#join-'+code)history.replaceState(null,'','#join-'+code);PS=null;pRk='';pStatus='';Net.stop();
     Net.join(code,S=>this.onS(S),st=>{pStatus=st;if(!PS)this.render()});Net.push(me);clearInterval(this.hb);this.hb=setInterval(()=>Net.push(me),3000);this.render();
     clearTimeout(this.slow);this.slow=setTimeout(()=>{if(!PS){pStatus=pStatus||'traag';this.render()}},12000)},
   onS(S){if(!S||S.code!==pCode)return;S._rx=Date.now();PS=S;const mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(me.pid);const rk=[S.ph,S.qi,S.key,mine||got].join('|');if(rk!==pRk){pRk=rk;this.render()}else this.live()},
@@ -711,7 +752,7 @@ const Play={
   live(){this.top();this.tick()},
   tick(){const t=$('#pT');if(!t||!PS)return;if(PS.dl&&(PS.ph==='question'||PS.ph==='vote')){const left=Math.max(0,Math.ceil((PS.dl-(Date.now()-PS._rx))/1000));t.textContent=left}else t.textContent=''},
   render(){const S=PS,el=$('#pMain');
-    if(!S){this.top();const msg={'geen-claude':`<h2>Verbinden lukt hier niet</h2><p class="mute">In de Claude-versie moet je met een Claude-account zijn ingelogd en door de quizmaster voor deze pagina zijn uitgenodigd.</p>`,'geen-host':`<h2>Geen quiz gevonden</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`,'traag':`<h2>Nog geen contact…</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`}[pStatus]||`<h2>Verbinden…</h2><p class="mute">Code ${esc(pCode)}</p>`;
+    if(!S){this.top();const msg={'geen-claude':`<h2>Verbinden lukt hier niet</h2><p class="mute">In de Claude-versie moet je met een Claude-account zijn ingelogd en door de quizmaster voor deze pagina zijn uitgenodigd.</p>`,'geen-internet':`<h2>Geen internet</h2><p class="mute">Controleer of je telefoon online is (liefst op de wifi van de quizmaster).</p>`,'geen-host':`<h2>Geen quiz gevonden</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`,'traag':`<h2>Nog geen contact…</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`}[pStatus]||`<h2>Verbinden…</h2><p class="mute">Code ${esc(pCode)}</p>`;
       el.innerHTML=`<div class="big-msg">${msg}<button class="btn ghost" id="pBack" style="margin-top:16px">Andere code</button></div>`;$('#pBack').onclick=()=>{Net.stop();this.form('')};return}
     this.top();const mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(me.pid),q=S.q,T=q&&TYPES[q.type];
     if(S.ph==='lobby'){el.innerHTML=`<div class="big-msg"><h2>Je zit erin!</h2><p class="mute">Kijk naar het grote scherm. ${S.pl.filter(p=>p.on).length} spelers aanwezig.</p></div>`;return}
@@ -736,7 +777,9 @@ function route(){const h=location.hash.slice(1);closeModal();
 window.addEventListener('hashchange',route);
 $('#homeJoin').onclick=()=>{const c=$('#homeCode').value.trim().toUpperCase();if(c.length===4)location.hash='#join-'+c;else toast('De code heeft 4 letters')};
 $('#homeCode').onkeydown=e=>{if(e.key==='Enter')$('#homeJoin').click()};
-$('#modeInfo').innerHTML=note();
+$('#modeInfo').innerHTML=note();if(MODE==='claude')$('#mkCard').textContent='Vragen schrijven, kaartpunten aanklikken, afbeeldingen toevoegen of Claude een ronde laten bedenken.';
+let wl=null;async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(pCode&&$('#v-play').classList.contains('on')){keepAwake();Net.push(me)}if(G&&$('#v-host').classList.contains('on'))keepAwake()});
 window.PQ={get G(){return G},Host,TYPES,Store};
 (async()=>{route();await Store.init();if(/^#(maker|host)$/.test(location.hash))await Store.loadRepo();if($('#v-maker').classList.contains('on'))Maker.open();if($('#v-hsetup').classList.contains('on'))Host.setup();const s=await use('sample');if(s)$('#mkAI').hidden=false})();
 }
