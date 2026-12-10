@@ -85,6 +85,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
     <div class="card"><h2>Presenteren</h2><p>Kies een quiz en open de lobby op de tv of beamer. Spelers scannen de QR-code of typen de code.</p><div class="row"><a class="btn gold" href="#host">Start als quizmaster</a></div></div>
     <div class="card"><h2>Meedoen</h2><p>Op je telefoon: vul de code van het scherm in en je naam.</p><div class="row"><input id="homeCode" maxlength="4" placeholder="CODE" autocapitalize="characters" style="text-transform:uppercase;font-weight:800;letter-spacing:.2em"><button class="btn gold" id="homeJoin">Doe mee</button></div></div>
   </div>
+  <p class="mute ver" style="font-size:13px;margin-top:22px"></p>
 </div></section>
 
 <!-- ================= MAKER ================= -->
@@ -204,6 +205,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
   <p class="mute">Open dit op de laptop die aan de tv of beamer hangt.</p><div id="hsNote"></div>
   <div id="hsResume" style="margin-top:18px"></div><div id="hsList" class="qlist" style="margin:18px 0"></div>
   <label class="btn ghost" style="margin-bottom:16px">Speel een quizbestand (.json)<input type="file" accept=".json,application/json" id="hsFile" hidden></label>
+  <p class="mute ver" style="font-size:13px"></p>
   
 </div></section>
 
@@ -297,6 +299,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
+const VERSION='10 dec, 19:45';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -817,7 +820,7 @@ function route(){const h=location.hash.slice(1);closeModal();
 window.addEventListener('hashchange',route);
 $('#homeJoin').onclick=()=>{const c=$('#homeCode').value.trim().toUpperCase();if(c.length===4)location.hash='#join-'+c;else toast('De code heeft 4 letters')};
 $('#homeCode').onkeydown=e=>{if(e.key==='Enter')$('#homeJoin').click()};
-$('#modeInfo').innerHTML=note();if(MODE==='claude')$('#mkCard').textContent='Vragen schrijven, kaartpunten aanklikken, afbeeldingen toevoegen of Claude een ronde laten bedenken.';
+$('#modeInfo').innerHTML=note();$$('.ver').forEach(e=>e.textContent='Versie '+VERSION);if(MODE==='claude')$('#mkCard').textContent='Vragen schrijven, kaartpunten aanklikken, afbeeldingen toevoegen of Claude een ronde laten bedenken.';
 let wl=null;async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(pCode&&$('#v-play').classList.contains('on')){keepAwake();Net.push(me)}if(G&&$('#v-host').classList.contains('on'))keepAwake()});
 window.PQ={get G(){return G},Host,TYPES,Store};
