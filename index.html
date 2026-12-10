@@ -299,7 +299,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='10 dec, 19:45';
+const VERSION='10 dec, 19:50';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -415,11 +415,11 @@ num:{name:'Schatvraag',blurb:'Antwoord is een getal; wie het dichtst zit wint.',
   score(q,G){const ok=+q.ok,l=Object.entries(G.ans).filter(([,a])=>isFinite(a.v)).map(([pid,a])=>({pid,d:Math.abs(a.v-ok)})).sort((a,b)=>a.d-b.d);const r={},n=l.length;
     l.forEach((x,i)=>{let rk=i;while(rk>0&&l[rk-1].d===x.d)rk--;const p=x.d===0?1000:Math.round(800*(1-rk/Math.max(n,2)));r[x.pid]={p,ok:rk===0,t:(rk===0?'Dichtstbij! ':'Plek '+(rk+1)+' · ')+'Het was '+fmt(ok)+' '+(q.unit||'')}});return r},
   reveal(q,G,res,el){const ok=+q.ok,vals=Object.entries(G.ans).filter(([,a])=>isFinite(a.v));const all=[ok,...vals.map(([,a])=>a.v)];let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||Math.abs(ok)*.1||1;lo-=pad;hi+=pad;
-    el.innerHTML=`<div class="ans">${fmt(ok)} ${esc(q.unit||'')}</div><svg class="numline"></svg>`;const s=$('svg',el);const draw=()=>{const W=s.clientWidth,H=s.clientHeight,fs=clamp(W/48,17,30),x=v=>40+(v-lo)/(hi-lo)*(W-80),y0=H-64;let h=`<line x1="20" x2="${W-20}" y1="${y0}" y2="${y0}" stroke="rgba(255,250,240,.4)" stroke-width="4"/>`;
+    el.innerHTML=`<div class="ans">${fmt(ok)} ${esc(q.unit||'')}</div><svg class="numline"></svg>`;const s=$('svg',el);const draw=()=>{const W=s.clientWidth,H=s.clientHeight,fs=clamp(W/48,17,30),x=v=>40+(v-lo)/(hi-lo)*(W-80),y0=H-fs*3.1-12;let h=`<line x1="20" x2="${W-20}" y1="${y0}" y2="${y0}" stroke="rgba(255,250,240,.4)" stroke-width="4"/>`;
       const sorted=vals.slice().sort((a,b)=>a[1].v-b[1].v),ends=[];let lab='';for(const[pid,a]of sorted){const X=x(a.v),p=G.players[pid]||{},an=ANM[p.c],txt=`${an?an.e+' ':''}${p.n||'?'} · ${fmt(a.v)}`,w=txt.length*fs*.58+fs*1.2,lx=clamp(X,w/2+4,W-w/2-4);let row=0;while(ends[row]!=null&&ends[row]>lx-w/2-6)row++;ends[row]=lx+w/2;const yy=y0-34-row*fs*2;
         h+=`<line x1="${X}" x2="${lx}" y1="${y0}" y2="${yy+fs*.45}" stroke="${colOf(p.c)}" stroke-width="3"/><circle cx="${X}" cy="${y0}" r="9" fill="${colOf(p.c)}" stroke="#fffaf0" stroke-width="2"/>`;
         lab+=`<rect x="${lx-w/2}" y="${yy-fs*1.15}" width="${w}" height="${fs*1.6}" rx="${fs*.45}" fill="${colOf(p.c)}"/><text x="${lx}" y="${yy}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${fs}" font-family="Figtree,sans-serif">${esc(txt)}</text>`}
-      h+=lab+`<path d="M${x(ok)} ${y0+8}l-14 26h28z" fill="#f4b73b"/><text x="${x(ok)}" y="${y0+58}" text-anchor="middle" fill="#f4b73b" font-family="Alfa Slab One" font-size="${fs*1.05}">${esc(fmt(ok))}</text>`;s.innerHTML=h};draw();new ResizeObserver(draw).observe(s)}},
+      h+=lab+`<path d="M${x(ok)} ${y0+8}l-12 22h24z" fill="#f4b73b"/><text x="${x(ok)}" y="${y0+30+fs*1.35}" text-anchor="middle" fill="#f4b73b" font-family="Alfa Slab One" font-size="${fs*1.05}">${esc(fmt(ok))}</text>`;s.innerHTML=h};draw();new ResizeObserver(draw).observe(s)}},
 map:{name:'Kaartvraag',blurb:'Prik een plek aan op een lege kaart van Nederland, Europa of de wereld.',
   def:()=>({text:'Waar ligt ...?',region:'nl',label:'',lat:null,lon:null,time:30}),
   edit:q=>`<div class="grid2"><div><label class="f">Kaart</label><select data-k="region">${Object.entries(REG).map(([k,r])=>`<option value="${k}" ${q.region===k?'selected':''}>${r.name}</option>`).join('')}</select></div><div><label class="f">Snel kiezen</label><select id="edPlace"><option value="">Kies een plaats…</option>${placesFor(q.region).map(([n,la,lo])=>`<option value="${la},${lo}">${esc(n)}</option>`).join('')}</select></div></div>${field('Naam van de plek (voor het antwoord)','label',q.label)}<label class="f">Klik op de kaart waar het goede antwoord ligt</label><div id="edMap"></div><p class="mute" style="font-size:14px" id="edLL">${q.lat!=null?`Gekozen: ${q.lat}, ${q.lon}`:'Nog geen plek gekozen.'}</p>`,
