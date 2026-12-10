@@ -1,0 +1,95 @@
+{
+ "title": "Voorbeeldquiz (uit GitHub)",
+ "qs": [
+  {
+   "id": "s1",
+   "type": "mc",
+   "text": "Hoeveel provincies heeft Nederland?",
+   "opts": [
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
+   "ok": 2,
+   "time": 20
+  },
+  {
+   "id": "s2",
+   "type": "open",
+   "text": "Welke Nederlandse schilder sneed een stuk van zijn eigen oor af?",
+   "acc": "Vincent van Gogh\nVan Gogh",
+   "time": 30
+  },
+  {
+   "id": "s3",
+   "type": "num",
+   "text": "Hoe hoog is de Domtoren in Utrecht?",
+   "ok": 112,
+   "unit": "meter",
+   "time": 30
+  },
+  {
+   "id": "s4",
+   "type": "map",
+   "text": "Waar ligt Giethoorn?",
+   "region": "nl",
+   "label": "Giethoorn",
+   "lat": 52.74,
+   "lon": 6.077,
+   "time": 30
+  },
+  {
+   "id": "s5",
+   "type": "map",
+   "text": "Waar ligt Reykjavik?",
+   "region": "world",
+   "label": "Reykjavik",
+   "lat": 64.147,
+   "lon": -21.942,
+   "time": 30
+  },
+  {
+   "id": "s6",
+   "type": "mc",
+   "text": "Hoeveel Elfstedentochten zijn er tot nu toe verreden?",
+   "opts": [
+    "9",
+    "12",
+    "15",
+    "21"
+   ],
+   "ok": 2,
+   "time": 20
+  },
+  {
+   "id": "s7",
+   "type": "who",
+   "text": "Wie van ons wordt het eerst miljonair?",
+   "subj": "",
+   "time": 25
+  },
+  {
+   "id": "s8",
+   "type": "rank",
+   "text": "Zet iedereen op volgorde: wie staat op zaterdag het vroegst op?",
+   "subj": "",
+   "time": 45
+  },
+  {
+   "id": "s9",
+   "type": "fill",
+   "text": "Maak af: \"Het geheim van een goed feestje is …\"",
+   "time": 60,
+   "vtime": 30
+  },
+  {
+   "id": "s10",
+   "type": "draw",
+   "text": "Teken een fiets (zonder te spieken!)",
+   "time": 75,
+   "vtime": 30,
+   "judge": "vote"
+  }
+ ]
+}
