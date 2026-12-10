@@ -180,9 +180,18 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .rv.ok{box-shadow:inset 0 0 0 3px var(--ok)}.rv .p{margin-left:auto;font-family:"Alfa Slab One";color:var(--gold);white-space:nowrap}
 .rv button{cursor:pointer}
 .ans{font-family:"Alfa Slab One";font-size:clamp(28px,3.6vw,60px);color:var(--gold)}
-.entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:clamp(10px,1.2vw,18px);max-height:62vh;overflow:auto}
-.ent{background:var(--ink);color:var(--g);border-radius:16px;padding:14px 16px;font-size:clamp(17px,1.7vw,28px);font-weight:800;position:relative}
-.ent .lt{position:absolute;top:-10px;left:-8px;background:var(--gold);color:#2a1d00;border-radius:10px;padding:0 10px;font-family:"Alfa Slab One";font-size:clamp(14px,1.2vw,20px)}
+.entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:clamp(10px,1.2vw,18px);max-height:62vh;overflow:auto;padding:6px;margin:-6px}
+.ent{background:var(--ink);color:var(--g);border-radius:16px;padding:12px 16px 14px;font-size:clamp(17px,1.7vw,28px);font-weight:800;display:flex;flex-direction:column;gap:10px;line-height:1.3}
+.ent .eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
+.ent .lt{display:inline-grid;place-items:center;min-width:clamp(30px,2.4vw,40px);height:clamp(30px,2.4vw,40px);border-radius:10px;background:var(--g);color:var(--gold);font-family:"Alfa Slab One";font-weight:400;font-size:clamp(16px,1.4vw,22px);flex:none}
+.ent.real{background:var(--gold);color:#2a1d00;box-shadow:0 0 0 4px var(--ink)}.ent.fake{background:#e6e1d3}
+.stamp{margin-left:auto;font-family:"Alfa Slab One";font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(14px,1.3vw,21px);padding:1px 10px;border:3px solid;border-radius:8px;line-height:1.35;white-space:nowrap}
+.stamp.l{margin-left:0;margin-right:6px}
+.stamp.real{color:#0d6b3a;border-color:#0d6b3a;background:rgba(255,255,255,.6);transform:rotate(-5deg)}.stamp.fake{color:#c8402a;border-color:#c8402a;transform:rotate(4deg)}
+.vt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+.vl{width:100%;font-size:clamp(12px,1vw,15px);font-weight:700;opacity:.65}
+.pc{display:inline-flex;align-items:center;gap:2px;color:#fff;border-radius:99px;padding:3px 11px;font-size:clamp(13px,1.15vw,18px);font-weight:800;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.ent .stars{margin-left:auto;font-family:"Alfa Slab One";font-weight:400;color:#a06c00;white-space:nowrap}
 .ent canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#fff}
 .ent .by{font-size:.62em;font-weight:600;color:#355;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
 .subj{display:flex;flex-wrap:wrap;gap:10px}
@@ -300,7 +309,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='10 dec, 20:05';
+const VERSION='10 dec, 20:15';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -387,6 +396,10 @@ const field=(lab,k,v,type='text',extra='')=>`<label class="f">${lab}</label><inp
 const area=(lab,k,v,ph='')=>`<label class="f">${lab}</label><textarea data-k="${k}" placeholder="${esc(ph)}">${esc(v??'')}</textarea>`;
 const tally=(G,f)=>{const c={};for(const [pid,a] of Object.entries(G.ans)){const k=f(a.v,pid);if(k!=null)c[k]=(c[k]||0)+1}return c};
 const nameOf=(G,pid)=>G.players[pid]?.n||'?';
+const pchip=(G,pid)=>{const p=G.players[pid]||{};return`<span class="pc" style="background:${colOf(p.c)}">${ANM[p.c]?ANM[p.c].e+' ':''}${esc(p.n||'?')}</span>`};
+const voters=(G,ids,lab,none)=>`<div class="vt">${ids.length?`<span class="vl">${lab}</span>${ids.map(i=>pchip(G,i)).join('')}`:`<span class="vl">${none}</span>`}</div>`;
+const stamp=(real,txt)=>`<span class="stamp ${real?'real':'fake'}">${txt||(real?'Echt':'Bluf')}</span>`;
+const lt=k=>`<span class="lt">${LET[k]}</span>`;
 const voteEntries=(G)=>{const c={};for(const a of Object.values(G.votes))c[a.v]=(c[a.v]||0)+1;return c};
 
 const TYPES={
@@ -461,10 +474,10 @@ fill:{name:'Maak het af',blurb:'Iedereen vult de zin zo grappig mogelijk aan, da
   edit:q=>`<div class="grid2">${field('Stemtijd (seconden)','vtime',q.vtime,'number','data-num min="5"')}</div>`,
   pub:()=>({}),host:()=>'',
   play(q,S,send,el){el.innerHTML=`<textarea id="pIn" maxlength="140" placeholder="Jouw grappigste antwoord"></textarea><button class="btn gold" id="pGo" style="width:100%;margin-top:12px">Verstuur</button>`;$('#pIn').oninput=e=>{const v=e.target.value.trim();if(v)(send.draft||(()=>{}))(v)};$('#pGo').onclick=()=>{const v=$('#pIn').value.trim();if(v)send(v)}},
-  hostVote:(q,G)=>`<div class="entries">${G.entries.map((e,k)=>`<div class="ent"><span class="lt">${LET[k]}</span>${esc(e.v)}</div>`).join('')}</div>`,
+  hostVote:(q,G)=>`<div class="entries">${G.entries.map((e,k)=>`<div class="ent"><div class="eh">${lt(k)}</div>${esc(e.v)}</div>`).join('')}</div>`,
   playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Welke vind jij het best? (je eigen staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){const c=voteEntries(G),r={};for(const e of G.entries){const v=c[e.i]||0;r[e.pid]={p:100+250*v,ok:v>0,t:v?`${v} stem${v>1?'men':''} voor jouw antwoord`:'Geen stemmen, maar wel 100 punten voor de moeite'}}return r},
-  reveal(q,G,res,el){const c=voteEntries(G);el.innerHTML=`<div class="entries">${G.entries.slice().sort((a,b)=>(c[b.i]||0)-(c[a.i]||0)).map(e=>`<div class="ent">${esc(e.v)}<div class="by"><span>${esc(nameOf(G,e.pid))}</span><b>${c[e.i]||0} ★</b></div></div>`).join('')}</div>`}},
+  reveal(q,G,res,el){const c=voteEntries(G),by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(pid);el.innerHTML=`<div class="entries">${G.entries.slice().sort((a,b)=>(c[b.i]||0)-(c[a.i]||0)).map(e=>`<div class="ent"><div class="eh">${pchip(G,e.pid)}<span class="stars">${c[e.i]||0} ★</span></div>${esc(e.v)}${voters(G,by[e.i]||[],'Stemmen van','Geen stemmen')}</div>`).join('')}</div>`}},
 bluf:{name:'Bluf-ronde',blurb:'Eén echt antwoord tussen geloofwaardige nep-antwoorden. Claude kan de nep-antwoorden bedenken.',
   def:()=>({text:'',real:'',fakes:'',time:30}),
   edit:q=>`${field('Het echte antwoord','real',q.real)}${area('Nep-antwoorden, één per regel (2 tot 5)','fakes',q.fakes,'Klinkt echt, maar klopt niet')}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="edBluf" hidden>Laat Claude nep-antwoorden bedenken</button><span class="mute" id="edBS" style="font-size:14px"></span></div>`,
@@ -474,11 +487,11 @@ bluf:{name:'Bluf-ronde',blurb:'Eén echt antwoord tussen geloofwaardige nep-antw
     catch(e){$('#edBS').textContent=e&&e.code==='not_granted'?'Geen toestemming voor Claude.':'Lukte niet, probeer nog eens.'}b.disabled=false}})},
   prep(q,G){const f=String(q.fakes).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5);const all=shuffle([{t:String(q.real).trim(),ok:1},...f.map(t=>({t}))]);G.bopts=all.map(x=>x.t);G.bok=all.findIndex(x=>x.ok)},
   pub:(q,G)=>({opts:G.bopts}),
-  host:(q,G)=>`<div class="entries">${G.bopts.map((o,k)=>`<div class="ent"><span class="lt">${LET[k]}</span>${esc(o)}</div>`).join('')}</div>`,
+  host:(q,G)=>`<div class="entries">${G.bopts.map((o,k)=>`<div class="ent"><div class="eh">${lt(k)}</div>${esc(o)}</div>`).join('')}</div>`,
   play(q,S,send,el){el.innerHTML=`<div class="list-btn">${S.q.opts.map((o,k)=>`<button data-i="${k}"><b class="k" style="margin:0">${LET[k]}</b>${esc(o)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(+b.dataset.i)}},
   score(q,G){const r={};for(const[pid,a]of Object.entries(G.ans)){const ok=a.v===G.bok;r[pid]={p:ok?Math.round(600+400*timeFac(G,q,a.t)):0,ok,t:ok?'Goed! Je trapte er niet in.':'Gebluft! Het was: '+G.bopts[G.bok]}}return r},
-  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.ans))(by[a.v]=by[a.v]||[]).push(nameOf(G,pid));
-    el.innerHTML=`<div class="entries">${G.bopts.map((o,k)=>`<div class="ent" style="${k===G.bok?'background:var(--gold);color:#2a1d00':'opacity:.8'}"><span class="lt" style="${k===G.bok?'background:var(--ink)':''}">${LET[k]}</span>${esc(o)}<div class="by"><span>${k===G.bok?'Het echte antwoord':'Bluf'}</span><b>${esc((by[k]||[]).join(', '))}</b></div></div>`).join('')}</div>`}},
+  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.ans))(by[a.v]=by[a.v]||[]).push(pid);
+    el.innerHTML=`<div class="entries">${G.bopts.map((o,k)=>{const real=k===G.bok;return`<div class="ent ${real?'real':'fake'}"><div class="eh">${lt(k)}${stamp(real)}</div>${esc(o)}${voters(G,by[k]||[],real?'Goed geraden door':'Erin getrapt',real?'Niemand had het goed':'Niemand trapte erin')}</div>`}).join('')}</div>`}},
 dict:{name:'Woordenboekspel',blurb:'Een onbekend woord: iedereen verzint een betekenis, daarna raadt de zaal welke de echte is.',vote:true,
   def:()=>({text:'Wat betekent dit woord?',word:'',real:'',time:90,vtime:45}),
   edit:q=>`${field('Het onbekende woord','word',q.word)}${area('De echte betekenis (zoals in het woordenboek)','real',q.real)}<div class="grid2">${field('Stemtijd (seconden)','vtime',q.vtime,'number','data-num min="5"')}</div><p class="mute" style="font-size:14px">Schrijf de echte betekenis in dezelfde stijl als je gasten zouden doen, dan valt hij minder op.</p>`,
@@ -486,14 +499,14 @@ dict:{name:'Woordenboekspel',blurb:'Een onbekend woord: iedereen verzint een bet
   host:q=>`<div class="ans" style="font-size:clamp(46px,7vw,124px)">${esc(q.word)}</div><p class="h-sub" style="margin:0">Verzin op je telefoon een overtuigende betekenis.</p>`,
   play(q,S,send,el){el.innerHTML=`<div class="ans" style="font-size:38px;margin-bottom:10px;word-break:break-word">${esc(S.q.word)}</div><textarea id="pIn" maxlength="160" placeholder="Verzin een overtuigende betekenis"></textarea><button class="btn gold" id="pGo" style="width:100%;margin-top:12px">Verstuur</button>`;$('#pIn').oninput=e=>{const v=e.target.value.trim();if(v)(send.draft||(()=>{}))(v)};$('#pGo').onclick=()=>{const v=$('#pIn').value.trim();if(v)send(v)}},
   entries:(q,G)=>[...Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v})),{pid:'__real',v:String(q.real).trim()}],
-  hostVote:(q,G)=>`<div class="ans" style="font-size:clamp(30px,4vw,64px)">${esc(q.word)}</div><div class="entries">${G.entries.map((e,k)=>`<div class="ent"><span class="lt">${LET[k]}</span>${esc(e.v)}</div>`).join('')}</div>`,
+  hostVote:(q,G)=>`<div class="ans" style="font-size:clamp(30px,4vw,64px)">${esc(q.word)}</div><div class="entries">${G.entries.map((e,k)=>`<div class="ent"><div class="eh">${lt(k)}</div>${esc(e.v)}</div>`).join('')}</div>`,
   playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<div class="ans" style="font-size:30px;margin-bottom:6px">${esc(S.q.word)}</div><p class="mute" style="margin-top:0">Welke betekenis is de echte? (die van jou staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){const real=G.entries.find(e=>e.pid==='__real'),r={},c=voteEntries(G);const get=pid=>r[pid]=r[pid]||{p:0,ok:false,t:[]};
     for(const[pid,a]of Object.entries(G.votes)){if(real&&a.v===real.i){const x=get(pid);x.p+=1000;x.ok=true;x.t.push('Je koos de echte betekenis!')}else get(pid).t.push('Mis, dat was een bluf.')}
     for(const e of G.entries){if(e.pid==='__real')continue;const n=c[e.i]||0,x=get(e.pid);x.p+=500*n;if(n)x.t.push(`${n} speler${n>1?'s':''} trapte${n>1?'n':''} in jouw betekenis.`)}
     for(const x of Object.values(r))x.t=x.t.join(' ')||'Geen punten deze keer.';return r},
-  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(nameOf(G,pid));const list=G.entries.slice().sort((a,b)=>(b.pid==='__real')-(a.pid==='__real')||(by[b.i]||[]).length-(by[a.i]||[]).length);
-    el.innerHTML=`<div class="ans" style="font-size:clamp(28px,3.4vw,56px)">${esc(q.word)}</div><div class="entries">${list.map(e=>{const real=e.pid==='__real';return`<div class="ent" style="${real?'background:var(--gold);color:#2a1d00':''}">${esc(e.v)}<div class="by"><span>${real?'De echte betekenis':'Verzonnen door '+esc(nameOf(G,e.pid))}</span><b>${(by[e.i]||[]).length} ★</b></div>${(by[e.i]||[]).length?`<div class="by" style="justify-content:flex-start">Gekozen door ${esc(by[e.i].join(', '))}</div>`:''}</div>`}).join('')}</div>`}},
+  reveal(q,G,res,el){const by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(pid);const list=G.entries.slice().sort((a,b)=>(b.pid==='__real')-(a.pid==='__real')||(by[b.i]||[]).length-(by[a.i]||[]).length);
+    el.innerHTML=`<div class="ans" style="font-size:clamp(28px,3.4vw,56px)">${esc(q.word)}</div><div class="entries">${list.map(e=>{const real=e.pid==='__real';return`<div class="ent ${real?'real':'fake'}"><div class="eh">${stamp(real).replace('class="stamp','class="stamp l')}${real?'':`<span class="vl" style="width:auto">verzonnen door</span>${pchip(G,e.pid)}`}</div>${esc(e.v)}${voters(G,by[e.i]||[],real?'Goed geraden door':'Erin getrapt',real?'Niemand had het goed':'Niemand trapte erin')}</div>`}).join('')}</div>`}},
 draw:{name:'Teken het na',blurb:'Teken een opdracht of voorbeeld na. De zaal stemt, of Claude jureert.',vote:true,
   def:()=>({text:'Teken een fiets (zonder te spieken!)',time:75,vtime:30,judge:'vote'}),
   edit:q=>`<div class="grid2">${field('Stemtijd (seconden)','vtime',q.vtime,'number','data-num min="5"')}<div><label class="f">Wie beoordeelt?</label><select data-k="judge"><option value="vote" ${q.judge!=='ai'?'selected':''}>De spelers stemmen</option><option value="ai" ${q.judge==='ai'?'selected':''}>Claude jureert (alleen in Claude)</option></select></div></div><p class="mute" style="font-size:14px">Tip: voeg hieronder een afbeelding toe als voorbeeld; die staat dan op het grote scherm om na te tekenen.</p>`,
@@ -506,13 +519,14 @@ draw:{name:'Teken het na',blurb:'Teken een opdracht of voorbeeld na. De zaal ste
     cv.onpointerup=cv.onpointercancel=()=>{cur=null;re()};
     $('.pens',el).onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pen=+b.dataset.p;$$('.pens .c',el).forEach(x=>x.classList.toggle('on',x===b))};
     $('#pUn').onclick=()=>{st.pop();re()};$('#pCl').onclick=()=>{st.length=0;re()};$('#pGo').onclick=()=>{if(st.length)send(encDraw(st))}},
-  hostVote(q,G){return`<div class="entries" id="hEnt">${G.entries.map((e,k)=>`<div class="ent" data-k="${k}"><span class="lt">${LET[k]}</span></div>`).join('')}</div>`},
+  hostVote(q,G){return`<div class="entries" id="hEnt">${G.entries.map((e,k)=>`<div class="ent" data-k="${k}"><div class="eh">${lt(k)}</div></div>`).join('')}</div>`},
   hostVoteAfter(q,G,el){G.entries.forEach((e,k)=>{const d=$(`[data-k="${k}"]`,el);if(d)d.append(drawCanvas(e.v,400))})},
   playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Tik op de beste tekening (je eigen staat er niet tussen).</p><div class="vgrid"></div>`;const g=$('.vgrid',el);S.ent.forEach((e,k)=>{if(e.v===mine)return;const b=document.createElement('button');b.dataset.i=e.i;b.setAttribute('aria-label','Tekening '+LET[k]);b.append(drawCanvas(e.v,300));g.append(b)});el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){if(G.ai){const r={};for(const e of G.entries){const j=G.ai[e.i]||{};const c=clamp(+j.cijfer||0,0,10);r[e.pid]={p:Math.round(c*100),ok:c>=6,t:`Claude gaf een ${c}: ${j.opm||''}`}}return r}return TYPES.fill.score(q,G)},
   reveal(q,G,res,el){const c=voteEntries(G);const sc=e=>G.ai?(+(G.ai[e.i]||{}).cijfer||0):(c[e.i]||0);const list=G.entries.slice().sort((a,b)=>sc(b)-sc(a));
-    el.innerHTML=`<div class="entries">${list.map((e,k)=>`<div class="ent" data-k="${k}"><div class="by"><span>${esc(nameOf(G,e.pid))}</span><b>${G.ai?esc(sc(e))+'/10':(c[e.i]||0)+' ★'}</b></div>${G.ai&&G.ai[e.i]?.opm?`<div class="by" style="font-style:italic">${esc(G.ai[e.i].opm)}</div>`:''}</div>`).join('')}</div>`;
-    list.forEach((e,k)=>$(`[data-k="${k}"]`,el).prepend(drawCanvas(e.v,400)))}},
+    const by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(pid);
+    el.innerHTML=`<div class="entries">${list.map((e,k)=>`<div class="ent" data-k="${k}"><div class="eh">${pchip(G,e.pid)}<span class="stars">${G.ai?esc(sc(e))+'/10':(c[e.i]||0)+' ★'}</span></div>${G.ai&&G.ai[e.i]?.opm?`<div class="vl" style="font-style:italic;width:auto">${esc(G.ai[e.i].opm)}</div>`:G.ai?'':voters(G,by[e.i]||[],'Stemmen van','Geen stemmen')}</div>`).join('')}</div>`;
+    list.forEach((e,k)=>{const d=$(`[data-k="${k}"]`,el);d.insertBefore(drawCanvas(e.v,400),d.children[1]||null)})}},
 };
 
 /* ---------------- voorbeeldquiz ---------------- */
