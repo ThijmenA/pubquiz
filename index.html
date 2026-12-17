@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--g:#0e3b2e;--g2:#15513f;--g3:#1d6650;--ink:#fffaf0;--mute:#b9d2c6;--gold:#f4b73b;--dark:#082a20;--card:#124a39;--line:rgba(255,250,240,.16);
 --A:#e4572e;--B:#2f7fe0;--C:#e0a21b;--D:#8b5cf6;--ok:#3ddc84;--bad:#ff6b6b;--r:16px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--g);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
@@ -133,8 +133,9 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .mk-bar .t{flex:1 1 220px;font-weight:800}
 .mk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding:20px max(3vw,12px) 60px;max-width:1400px;margin:0 auto}
 .qlist{display:flex;flex-direction:column;gap:8px}
-.qi{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;border:2px solid transparent}
-.qi.sel{border-color:var(--gold)}.qi .n{font-family:"Alfa Slab One";color:var(--gold);font-size:18px}
+.qi{display:grid;grid-template-columns:14px 30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;border:2px solid transparent}
+.qi.sel{border-color:var(--gold)}.qi .grip{cursor:grab;color:var(--mute);touch-action:none;display:grid;place-items:center;height:36px;margin:-8px -4px;padding:0 4px}.qi .grip:active{cursor:grabbing}.qi.drag{opacity:.85;box-shadow:0 10px 24px rgba(0,0,0,.4);border-color:var(--gold);position:relative;z-index:2}
+.islinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.qi .n{font-family:"Alfa Slab One";color:var(--gold);font-size:18px}
 .qi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .qi .ty{font-size:12px;color:var(--mute)}
 .ed{background:var(--card);border-radius:20px;padding:20px;box-shadow:inset 0 0 0 1px var(--line)}
@@ -347,7 +348,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='17 dec, 20:00';
+const VERSION='17 dec, 20:30';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -652,13 +653,13 @@ const Maker={quiz:null,sel:0,
   renderBar(){const s=$('#mkSel');s.innerHTML=Store.all().map(q=>`<option value="${esc(q.id)}" ${q===this.quiz?'selected':''}>${esc(q.title||'Naamloos')}${q.ro?' (GitHub)':''}</option>`).join('');$('#mkTitle').value=this.quiz.title||'';
     $('#mkStore').textContent=Store.mode==='db'?'Quizzen worden online bewaard bij dit artifact; spelers kunnen ze niet lezen.':'Quizzen worden in deze browser bewaard. Gebruik Opslaan / openen om een bestand te downloaden.'},
   render(){this.renderBar();this.renderList();this.renderEd()},
-  renderList(){const qs=this.quiz.qs;$('#mkList').innerHTML=`<div class="qi ${this.sel===-1?'sel':''}" data-i="-1"><span class="n">${dieSVG(5,'dsm')}</span><div><div class="tx">Dobbelspel-instellingen</div><div class="ty">${diceCfg(this.quiz).on?'Aan':'Uit'} · acties, snelle en persoonlijke vragen</div></div><span class="mute">›</span></div>`+(qs.length?qs.map((q,i)=>`<div class="qi ${i===this.sel?'sel':''}" data-i="${i}"><span class="n">${i+1}</span><div><div class="tx">${esc(q.text||'(nog geen vraag)')}</div><div class="ty">${TYPES[q.type].name}${q.ai?' · <span class="tag ai">AI, controleer</span>':''}</div></div><span class="mute">›</span></div>`).join(''):'<p class="mute">Nog geen vragen. Voeg er een toe of laat Claude een ronde maken.</p>')},
+  renderList(){const qs=this.quiz.qs;$('#mkList').innerHTML=`<div class="qi ${this.sel===-1?'sel':''}" data-i="-1"><span></span><span class="n">${dieSVG(5,'dsm')}</span><div><div class="tx">Dobbelspel-instellingen</div><div class="ty">${diceCfg(this.quiz).on?'Aan':'Uit'} · acties, snelle en persoonlijke vragen</div></div><span class="mute">›</span></div>`+(qs.length?qs.map((q,i)=>`<div class="qi ${i===this.sel?'sel':''}" data-i="${i}"><span class="grip" title="Sleep om te verplaatsen" aria-label="Verplaats"><svg viewBox="0 0 12 20" width="12" height="20"><g fill="currentColor"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></g></svg></span><span class="n">${i+1}</span><div><div class="tx">${esc(q.text||'(nog geen vraag)')}</div><div class="ty">${TYPES[q.type].name}${q.ai?' · <span class="tag ai">AI, controleer</span>':''}</div></div><span class="mute">›</span></div>`).join(''):'<p class="mute">Nog geen vragen. Voeg er een toe of laat Claude een ronde maken.</p>')},
   renderEd(){const el=$('#mkEd');if(this.sel===-1){el.oninput=el.onchange=el.onclick=null;return this.diceEd(el)}el.onchange=null;const q=this.quiz.qs[this.sel];if(!q){el.innerHTML=`<h3>Begin met een vraag</h3><p class="mute">Kies links “Vraag toevoegen”.</p>`;return}const T=TYPES[q.type];
     el.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Vraag ${this.sel+1}</h3><span class="tag">${T.name}</span></div>
       ${area('Vraag (zo staat hij op het scherm)','text',q.text)}
       ${T.edit(q)}
-      <div class="grid2">${field('Tijd in seconden (0 = geen timer)','time',q.time,'number','data-num min="0"')}<div><label class="f">Afbeelding op het grote scherm (optioneel)</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" accept="image/*" id="edImg" style="padding:8px;flex:1 1 200px"><button class="btn sm" id="edImgS">Zoek online een afbeelding</button></div>${q.img?`<img class="imgprev" src="${esc(q.img)}" alt=""><button class="btn sm ghost" id="edImgX" style="margin-top:6px">Verwijder afbeelding</button>`:''}</div></div>
-      <div class="edbar"><button class="btn sm" data-a="up">↑ Omhoog</button><button class="btn sm" data-a="down">↓ Omlaag</button><button class="btn sm" data-a="dup">Dupliceer</button><span style="flex:1"></span><button class="btn sm ghost" data-a="del">Verwijder</button></div>`;
+      <div class="grid2">${field('Tijd in seconden (0 = geen timer)','time',q.time,'number','data-num min="0"')}<div><label class="f">Afbeelding op het grote scherm (optioneel)</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" accept="image/*" id="edImg" style="padding:8px;flex:1 1 200px"><button class="btn sm" id="edImgS">Zoek online een afbeelding</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Tip: kopieer een plaatje van een website (rechtsklik › Afbeelding kopiëren) en druk hier op Ctrl+V. Slepen van een bestand kan ook.</p>${q.img?`<img class="imgprev" src="${esc(q.img)}" alt=""><button class="btn sm ghost" id="edImgX" style="margin-top:6px">Verwijder afbeelding</button>`:''}</div></div>
+      <div class="edbar"><button class="btn sm" data-a="dup">Dupliceer</button><span style="flex:1"></span><button class="btn sm ghost" data-a="del">Verwijder</button></div>`;
     const sv=()=>this.save();
     el.oninput=e=>{const k=e.target.dataset.k;if(!k)return;this.fork();const q2=this.quiz.qs[this.sel];let v=e.target.value;if('num' in e.target.dataset)v=v===''?'':+v;const ps=k.split('.');let o=q2;while(ps.length>1)o=o[ps.shift()];o[ps[0]]=v;q2.ai=false;sv();if(k==='region'){this.renderEd()}};
     el.onchange=e=>{if(e.target.dataset.k==='ok')el.oninput(e)};
@@ -668,14 +669,21 @@ const Maker={quiz:null,sel:0,
     $('#edImg',el).onchange=async e=>{const f=e.target.files[0];if(!f)return;this.fork();this.quiz.qs[this.sel].img=await shrink(f,900);sv();this.renderEd()};
     $('#edImgS',el).onclick=()=>this.imgFind();const x=$('#edImgX',el);if(x)x.onclick=()=>{this.fork();delete this.quiz.qs[this.sel].img;sv();this.renderEd()};
     if(T.after)T.after(this.quiz.qs[this.sel],el,sv,()=>{this.fork();return this.quiz.qs[this.sel]})},
-  imgFind(){const q=this.quiz.qs[this.sel];if(!q)return;const term=imgTerm(q);
-    const m=modal(`<h2 style="font-size:26px;margin-bottom:6px">Zoek een afbeelding</h2><p class="mute" style="margin-top:0;font-size:14px">Zoekt in de vrije beeldbanken Wikimedia Commons en Openverse. De zoekterm is gemaakt van je vraag, zonder de woorden van het antwoord. Kies een plaatje dat het antwoord niet verraadt.</p>
-      <div style="display:flex;gap:8px"><input id="isQ" value="${esc(term)}" placeholder="Zoekterm"><button class="btn gold" id="isGo">Zoek</button></div><div id="isR" class="igrid"></div>`);
-    const go=async()=>{const t=$('#isQ',m).value.trim();if(!t)return;const R=$('#isR',m);R.innerHTML='<p class="mute">Zoeken…</p>';const res=(await imgSearch(t)).filter(x=>!leaks(x.t,q));
-      if(!res.length){R.innerHTML=`<p class="mute">${MODE==='claude'?'In de Claude-versie mag deze pagina het internet niet op. Zoek je afbeelding op je eigen website.':'Niets gevonden. Probeer een andere of Engelse zoekterm.'}</p>`;return}
+  imgFind(){const q=this.quiz.qs[this.sel];if(!q)return;const web=MODE==='web';
+    const m=modal(`<h2 style="font-size:26px;margin-bottom:6px">Zoek een afbeelding</h2>
+      <label class="f">Zoekterm (zonder het antwoord)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="isQ" value="${esc(imgTerm(q))}" style="flex:1 1 240px"><button class="btn" id="isAI" hidden>Laat Claude een zoekterm bedenken</button></div>
+      <div class="islinks"><span class="mute">Zoek in:</span><a id="lC" class="btn sm" target="_blank" rel="noopener">Wikimedia Commons</a><a id="lW" class="btn sm" target="_blank" rel="noopener">Wikipedia</a><a id="lG" class="btn sm" target="_blank" rel="noopener">Google Afbeeldingen</a></div>
+      <ol class="mute" style="font-size:14px;margin:10px 0 0;padding-left:20px"><li>Klik op een van de knoppen hierboven; de zoekpagina opent in een nieuw tabblad.</li><li>Klik met rechts op een plaatje en kies <b>Afbeelding kopiëren</b>.</li><li>Kom terug naar dit tabblad en druk op <b>Ctrl+V</b> (Mac: Cmd+V). Het plaatje komt dan bij deze vraag.</li></ol>
+      ${web?`<div style="display:flex;align-items:center;gap:10px;margin-top:16px"><b>Of kies direct hieronder</b><button class="btn sm gold" id="isGo">Zoek</button></div><div id="isR" class="igrid"></div>`:''}`);
+    const upd=()=>{const t=encodeURIComponent($('#isQ',m).value.trim());$('#lC',m).href='https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search='+t;$('#lW',m).href='https://en.wikipedia.org/w/index.php?search='+t;$('#lG',m).href='https://www.google.com/search?tbm=isch&q='+t};upd();$('#isQ',m).oninput=upd;
+    use('sample').then(sm=>{const b=$('#isAI',m);if(!sm||!b)return;b.hidden=false;b.onclick=async()=>{b.disabled=true;b.textContent='Claude denkt na…';
+      try{const{text}=await sm(`Bedenk een zoekterm van 2 tot 4 woorden in het Engels om een passende foto te vinden bij deze quizvraag. De foto mag het antwoord NIET verraden: gebruik het antwoord niet en ook niets dat er direct naar wijst. Vraag: "${q.text}". Het antwoord (niet gebruiken!): "${ansText(q)}". Antwoord met alleen de zoekterm, zonder aanhalingstekens.`,{modelTier:'quick',cache:false});$('#isQ',m).value=text.trim().replace(/^["'“]|["'”.]$/g,'').slice(0,80);upd();if(web)go()}catch(e){toast('Lukte niet, typ zelf een zoekterm')}b.disabled=false;b.textContent='Laat Claude een zoekterm bedenken'}});
+    const go=async()=>{const R=$('#isR',m);if(!R)return;const t=$('#isQ',m).value.trim();if(!t)return;R.innerHTML='<p class="mute" style="grid-column:1/-1">Zoeken…</p>';const res=(await imgSearch(t)).filter(x=>!leaks(x.t,q));
+      if(!res.length){R.innerHTML='<p class="mute" style="grid-column:1/-1">Niets gevonden. Probeer een andere of Engelse zoekterm, of gebruik de knoppen hierboven.</p>';return}
       R.innerHTML=res.map((x,k)=>`<button data-k="${k}" title="${esc(x.t)}"><img src="${esc(x.th)}" alt="${esc(x.t)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(x.src)}</span></button>`).join('');
-      R.onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=res[+b.dataset.k];b.style.opacity=.5;const img=await urlToData(x.th);this.fork();const q2=this.quiz.qs[this.sel];q2.img=img;this.save();closeModal();this.renderEd();toast('Afbeelding toegevoegd')}};
-    $('#isGo',m).onclick=go;$('#isQ',m).onkeydown=e=>{if(e.key==='Enter')go()};go()},
+      R.onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=res[+b.dataset.k];b.style.opacity=.5;this.setImg(await urlToData(x.th))}};
+    if(web){$('#isGo',m).onclick=go;$('#isQ',m).onkeydown=e=>{if(e.key==='Enter')go()};go()}},
+  setImg(img){if(this.sel<0||!this.quiz.qs[this.sel])return;this.fork();this.quiz.qs[this.sel].img=img;this.save();closeModal();this.renderEd();toast('Afbeelding toegevoegd')},
   add(){const m=modal(`<h2 style="font-size:28px;margin-bottom:14px">Wat voor vraag?</h2><div class="types">${Object.entries(TYPES).map(([k,t])=>`<button data-t="${k}"><b>${t.name}</b><span>${t.blurb}</span></button>`).join('')}</div>`);
     m.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;this.fork();const q={id:uid(),type:b.dataset.t,...TYPES[b.dataset.t].def()};this.quiz.qs.splice(this.sel+1,0,q);this.sel=this.quiz.qs.length===1?0:this.sel+1;this.save();closeModal();this.renderEd()}},
   io(){const ro=this.quiz.builtin||this.quiz.ro;const m=modal(`<h2 style="font-size:28px">Opslaan en openen</h2>
@@ -727,7 +735,15 @@ $('#mkSel').onchange=e=>{Maker.quiz=Store.get(e.target.value);LS.set('pq.lastQui
 $('#mkTitle').oninput=e=>{Maker.fork();Maker.quiz.title=e.target.value;Maker.save();const o=$('#mkSel').selectedOptions[0];if(o)o.textContent=e.target.value||'Naamloos'};
 $('#mkNew').onclick=()=>{const q={id:uid(),title:'Nieuwe quiz',qs:[]};Store.save(q);Maker.quiz=q;LS.set('pq.lastQuiz',q.id);Maker.sel=0;Maker.render();$('#mkTitle').select()};
 $('#mkAdd').onclick=()=>Maker.add();$('#mkIO').onclick=()=>Maker.io();$('#mkAI').onclick=()=>Maker.ai();
-$('#mkList').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;Maker.sel=+d.dataset.i;Maker.renderList();Maker.renderEd();if(innerWidth<820)$('#mkEd').scrollIntoView({behavior:'smooth'})};
+document.addEventListener('paste',async e=>{if(!$('#v-maker').classList.contains('on')||Maker.sel<0)return;const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(!it)return;const f=it.getAsFile();if(!f)return;e.preventDefault();Maker.setImg(await shrink(f,900))});
+$('#mkEd').addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+$('#mkEd').addEventListener('drop',async e=>{const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));if(!f||Maker.sel<0)return;e.preventDefault();Maker.setImg(await shrink(f,900))});
+$('#mkList').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const it=g.closest('.qi');it.classList.add('drag');
+  const mv=ev=>{ev.preventDefault();for(const x of $$('#mkList .qi')){if(x===it||+x.dataset.i<0)continue;const r=x.getBoundingClientRect();if(ev.clientY>r.top&&ev.clientY<r.bottom){if(ev.clientY<r.top+r.height/2){if(x.previousElementSibling!==it)x.before(it)}else if(x.nextElementSibling!==it)x.after(it);break}}if(ev.clientY<80)scrollBy(0,-14);else if(ev.clientY>innerHeight-50)scrollBy(0,14)};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);it.classList.remove('drag');Maker.dragJust=Date.now();const order=$$('#mkList .qi').map(x=>+x.dataset.i).filter(i=>i>=0);if(order.every((v,k)=>v===k)){Maker.renderList();return}
+    Maker.fork();const old=Maker.quiz.qs.slice();Maker.quiz.qs=order.map(i=>old[i]);Maker.sel=Math.max(0,order.indexOf(Maker.sel));Maker.save();Maker.renderList();Maker.renderEd()};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+$('#mkList').onclick=e=>{if(e.target.closest('.grip')||Date.now()-(Maker.dragJust||0)<300)return;const d=e.target.closest('[data-i]');if(!d)return;Maker.sel=+d.dataset.i;Maker.renderList();Maker.renderEd();if(innerWidth<820)$('#mkEd').scrollIntoView({behavior:'smooth'})};
 
 /* =====================================================================
    QUIZMASTER (host)
@@ -755,7 +771,7 @@ const Sfx={ctx:null,on:LS.get('pq.sfx',true),mus:LS.get('pq.mus',true),mt:null,
   btns(){const a=$('#hSnd'),b=$('#hMus');if(a)a.textContent='Geluid '+(this.on?'aan':'uit');if(b)b.textContent='Muziek '+(this.mus?'aan':'uit')}};
 let G=null;
 const Host={timer:null,pubT:null,
-  setup(){const all=Store.all();$('#hsNote').innerHTML=note();$('#hsList').innerHTML=all.map(q=>`<div class="qi" data-id="${esc(q.id)}"><span class="n">${q.qs.length}</span><div><div class="tx">${esc(q.title||'Naamloos')}</div><div class="ty">${q.qs.length} vragen${q.ro?' · uit GitHub':q.builtin?' · voorbeeld':''} · klik om de lobby te openen</div></div><span class="mute">›</span></div>`).join('');
+  setup(){const all=Store.all();$('#hsNote').innerHTML=note();$('#hsList').innerHTML=all.map(q=>`<div class="qi" data-id="${esc(q.id)}"><span></span><span class="n">${q.qs.length}</span><div><div class="tx">${esc(q.title||'Naamloos')}</div><div class="ty">${q.qs.length} vragen${q.ro?' · uit GitHub':q.builtin?' · voorbeeld':''} · klik om de lobby te openen</div></div><span class="mute">›</span></div>`).join('');
     $('#hsFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const q=cleanQuiz(JSON.parse(await readFile(f)));q.id=uid();Store.save(q);this.newGame(q)}catch(err){toast('Dat is geen geldig quizbestand')}e.target.value=''};
     const sv=LS.get('pq.game');$('#hsResume').innerHTML=sv&&sv.phase!=='end'&&Date.now()-(sv.saved||0)<12*3600e3?`<div class="notice" style="margin-bottom:18px"><b>Er loopt nog een quiz.</b> ${esc(sv.quiz.title)}, code ${esc(sv.code)}, bij vraag ${Math.max(1,sv.qi+1)}. Ga verder waar je was; spelers komen vanzelf terug met dezelfde naam.<div style="margin-top:10px"><button class="btn gold" id="hsRes">Ga verder met deze quiz</button></div></div>`:'';
     const r=$('#hsRes');if(r)r.onclick=()=>{Sfx.init();G=sv;for(const p of Object.values(G.players))p.on=false;if((G.phase==='question'||G.phase==='vote')&&G.deadline)G.deadline=Date.now()+25000;this.start()}},
