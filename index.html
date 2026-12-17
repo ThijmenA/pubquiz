@@ -39,6 +39,43 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .notice.claude,.notice.local{background:var(--gold);color:#2a1d00;box-shadow:none}
 .modal{position:fixed;inset:0;background:rgba(4,20,15,.78);display:none;place-items:center;z-index:50;padding:16px}.modal.on{display:grid}
 .modal>div{background:var(--g2);border-radius:20px;padding:22px;width:min(640px,100%);max-height:90vh;overflow:auto}
+
+/* dobbelspel */
+.dstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,70px);align-items:center}
+.dleft .die{width:clamp(150px,21vw,320px);height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.die.roll{animation:shake .22s infinite}.die.land{animation:land .5s cubic-bezier(.2,1.6,.4,1)}.die.idle{animation:bob 1.6s ease-in-out infinite}
+.die.dsm{width:34px;height:34px}.die.mini-die{width:1.3em;height:1.3em;vertical-align:-.25em}
+@keyframes shake{0%{transform:rotate(-14deg) translate(-6px,4px)}50%{transform:rotate(12deg) translate(6px,-6px)}100%{transform:rotate(-14deg) translate(-6px,4px)}}
+@keyframes land{from{transform:scale(1.35) rotate(25deg)}}@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.dact{display:flex;align-items:center;gap:18px;background:var(--gold);color:#2a1d00;border-radius:18px;padding:clamp(14px,2vh,26px) clamp(16px,2vw,30px);font-weight:800;font-size:clamp(22px,2.8vw,48px);line-height:1.15;margin-top:12px;animation:pop .4s}
+.dact .slab{font-size:1.5em;background:#2a1d00;color:var(--gold);border-radius:14px;min-width:1.4em;text-align:center;padding:4px 10px}
+.dact.mini{background:#fffaf0}
+.wheelbox{position:relative;width:clamp(240px,30vw,440px);aspect-ratio:1}
+.wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.15,.7,.2,1);filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.pointer{position:absolute;top:-14px;left:50%;width:44px;transform:translateX(-50%)}
+.bstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center}
+.bomb{width:clamp(130px,16vw,240px);height:auto;display:block;margin:0 auto;animation:bob 1.1s ease-in-out infinite}
+.bomb .spark{animation:spark .18s infinite alternate;transform-origin:105px 13px}@keyframes spark{to{transform:scale(1.45);opacity:.7}}
+.big-msg .bomb{width:150px}
+.bholder{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:800;font-size:clamp(20px,2.2vw,36px);margin-top:6px}
+.border{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.border .arr{color:var(--mute)}
+.chip.hold{box-shadow:0 0 0 4px var(--bad);background:#5a1f1f}.chip.bad{box-shadow:0 0 0 3px var(--bad)}.chip.win{box-shadow:0 0 0 3px var(--ok)}.chip.got{opacity:.75}
+.opt.wrongpick{box-shadow:0 0 0 6px var(--bad);animation:nudge .12s 4}@keyframes nudge{50%{transform:translateX(-8px)}}
+.boom{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.boom .flash{position:fixed;inset:0;background:#fff;animation:flash 1s forwards;pointer-events:none;z-index:5}@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.bang{font-size:clamp(80px,14vw,240px);color:var(--bad);line-height:1;animation:land .6s cubic-bezier(.2,1.6,.4,1)}
+.pausebar{position:absolute;inset:auto 0 50%;text-align:center;font-family:"Alfa Slab One";font-size:clamp(50px,9vw,150px);color:var(--gold);background:rgba(8,42,32,.88);padding:20px;z-index:6}
+.rlab{font-weight:800;color:var(--mute)}
+.rollbtn{border:0;background:var(--gold);color:#2a1d00;border-radius:28px;padding:22px 34px;margin-top:20px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-family:"Alfa Slab One";font-size:34px;cursor:pointer;box-shadow:0 10px 0 #a77612}
+.rollbtn:active{transform:translateY(6px);box-shadow:0 4px 0 #a77612}.rollbtn .die{width:110px}
+.big-msg .die{width:110px}
+.tlist{display:flex;flex-direction:column;gap:8px}.tcard{background:var(--card);border-radius:14px;padding:10px 12px}
+.trow{display:flex;gap:8px;align-items:center}.tmem{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;max-height:34vh;overflow:auto}.tbox{background:var(--card);border-radius:14px;padding:10px 14px;font-size:clamp(15px,1.4vw,22px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}@media(max-width:700px){.grid3{grid-template-columns:1fr}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.pqr{background:var(--g);border-radius:12px;padding:10px;margin-bottom:8px}.pqo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(max-width:700px){.dstage,.bstage{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -202,7 +239,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .rstrip{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rstrip .chip{font-size:clamp(14px,1.2vw,19px);animation:none}.rstrip b{font-family:"Alfa Slab One";font-weight:400;margin-left:4px}.rstrip b.plus{color:var(--gold)}.rstrip b.zero{color:var(--mute)}
 </style>
 <section class="view" id="v-host"><div class="hs">
-  <div class="h-top"><span class="code" id="hCode"></span><span id="hInfo"></span><span class="sp"></span><span id="hCount"></span><button class="btn sm ghost" id="hSnd"></button><button class="btn sm ghost" id="hMus"></button><button class="btn sm ghost" id="hFull">Volledig scherm</button><a class="btn sm ghost" href="#home" id="hExit">Stop</a></div>
+  <div class="h-top"><span class="code" id="hCode"></span><span id="hInfo"></span><span class="sp"></span><span id="hCount"></span><button class="btn sm ghost" id="hAdm">Beheer</button><button class="btn sm ghost" id="hSnd"></button><button class="btn sm ghost" id="hMus"></button><button class="btn sm ghost" id="hFull">Volledig scherm</button><a class="btn sm ghost" href="#home" id="hExit">Stop</a></div>
   <div class="h-main" id="hMain"></div>
   <div class="h-bot" id="hBot"></div>
 </div></section>
@@ -309,7 +346,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='10 dec, 20:15';
+const VERSION='17 dec, 19:30';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -327,7 +364,7 @@ const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const ANI=[['vos','🦊','#e4572e'],['panda','🐼','#5b6472'],['kikker','🐸','#2fa36b'],['uil','🦉','#8a5a2b'],['kat','🐱','#e0a21b'],['hond','🐶','#b7794a'],['konijn','🐰','#ff7aa8'],['beer','🐻','#7c4a2d'],['leeuw','🦁','#ff9f1c'],['tijger','🐯','#f08a24'],['aap','🐵','#a0703c'],['varken','🐷','#ec4899'],['koe','🐮','#64748b'],['pinguin','🐧','#2f7fe0'],['koala','🐨','#94a3b8'],['eenhoorn','🦄','#8b5cf6'],['octopus','🐙','#c026d3'],['schildpad','🐢','#14b8c4'],['muis','🐭','#9ca3af'],['kip','🐔','#dc2626'],['walvis','🐳','#0ea5e9'],['bij','🐝','#ca8a04'],['krokodil','🐊','#4d7c0f'],['vlinder','🦋','#6366f1']];
 const ANM=Object.fromEntries(ANI.map(([k,e,c])=>[k,{e,c}]));
 const colOf=c=>ANM[c]?.c||(PCOL.includes(c)?c:'#6f8a80');
-const av=(n,c,sz)=>{const a=ANM[c],st=sz?`;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px`:'';return a?`<span class="av ani" style="background:${a.c}${st}">${a.e}</span>`:`<span class="av" style="background:${colOf(c)}${st}">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`};
+const av=(n,c,sz)=>{const a=ANM[c],st=sz?`;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px`:'';return a?`<span class="av ani" style="background:${a.c}${st}">${a.e}</span>`:`<span class="av" style="background:${colOf(c)}${st}">${esc((n||'?').trim().replace(/^(de|het|team)\s+/i,'').charAt(0).toUpperCase())}</span>`};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 function modal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');return $('#modalBox')}
 function closeModal(){$('#modal').classList.remove('on')}
@@ -395,8 +432,9 @@ const optBtns=(opts,send)=>`<div class="pbtns">${opts.map((o,i)=>o==null?'':`<bu
 const field=(lab,k,v,type='text',extra='')=>`<label class="f">${lab}</label><input data-k="${k}" type="${type}" value="${esc(v??'')}" ${extra}>`;
 const area=(lab,k,v,ph='')=>`<label class="f">${lab}</label><textarea data-k="${k}" placeholder="${esc(ph)}">${esc(v??'')}</textarea>`;
 const tally=(G,f)=>{const c={};for(const [pid,a] of Object.entries(G.ans)){const k=f(a.v,pid);if(k!=null)c[k]=(c[k]||0)+1}return c};
-const nameOf=(G,pid)=>G.players[pid]?.n||'?';
-const pchip=(G,pid)=>{const p=G.players[pid]||{};return`<span class="pc" style="background:${colOf(p.c)}">${ANM[p.c]?ANM[p.c].e+' ':''}${esc(p.n||'?')}</span>`};
+const PP=(G,id)=>{const t=G.teams&&G.teamMode&&G.teams[id];if(t)return{n:t.n,c:t.c,e:t.m.map(p=>ANM[G.players[p]?.c]?.e||'').join('')};return G.players[id]||{}};
+const nameOf=(G,pid)=>PP(G,pid).n||'?';
+const pchip=(G,pid)=>{const p=PP(G,pid);const e=p.e!=null?p.e:(ANM[p.c]?ANM[p.c].e:'');return`<span class="pc" style="background:${colOf(p.c)}">${e?e+' ':''}${esc(p.n||'?')}</span>`};
 const voters=(G,ids,lab,none)=>`<div class="vt">${ids.length?`<span class="vl">${lab}</span>${ids.map(i=>pchip(G,i)).join('')}`:`<span class="vl">${none}</span>`}</div>`;
 const stamp=(real,txt)=>`<span class="stamp ${real?'real':'fake'}">${txt||(real?'Echt':'Bluf')}</span>`;
 const lt=k=>`<span class="lt">${LET[k]}</span>`;
@@ -430,7 +468,7 @@ num:{name:'Schatvraag',blurb:'Antwoord is een getal; wie het dichtst zit wint.',
     l.forEach((x,i)=>{let rk=i;while(rk>0&&l[rk-1].d===x.d)rk--;const p=x.d===0?1000:Math.round(800*(1-rk/Math.max(n,2)));r[x.pid]={p,ok:rk===0,t:(rk===0?'Dichtstbij! ':'Plek '+(rk+1)+' · ')+'Het was '+fmt(ok)+' '+(q.unit||'')}});return r},
   reveal(q,G,res,el){const ok=+q.ok,vals=Object.entries(G.ans).filter(([,a])=>isFinite(a.v));const all=[ok,...vals.map(([,a])=>a.v)];let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||Math.abs(ok)*.1||1;lo-=pad;hi+=pad;
     el.innerHTML=`<div class="ans">${fmt(ok)} ${esc(q.unit||'')}</div><svg class="numline"></svg>`;const s=$('svg',el);const draw=()=>{const W=s.clientWidth,H=s.clientHeight,fs=clamp(W/48,17,30),x=v=>40+(v-lo)/(hi-lo)*(W-80),y0=H-fs*3.1-12;let h=`<line x1="20" x2="${W-20}" y1="${y0}" y2="${y0}" stroke="rgba(255,250,240,.4)" stroke-width="4"/>`;
-      const sorted=vals.slice().sort((a,b)=>a[1].v-b[1].v),ends=[];let lab='';for(const[pid,a]of sorted){const X=x(a.v),p=G.players[pid]||{},an=ANM[p.c],txt=`${an?an.e+' ':''}${p.n||'?'} · ${fmt(a.v)}`,w=txt.length*fs*.58+fs*1.2,lx=clamp(X,w/2+4,W-w/2-4);let row=0;while(ends[row]!=null&&ends[row]>lx-w/2-6)row++;ends[row]=lx+w/2;const yy=y0-34-row*fs*2;
+      const sorted=vals.slice().sort((a,b)=>a[1].v-b[1].v),ends=[];let lab='';for(const[pid,a]of sorted){const X=x(a.v),p=PP(G,pid),an=ANM[p.c],txt=`${p.e?p.e+' ':an?an.e+' ':''}${p.n||'?'} · ${fmt(a.v)}`,w=txt.length*fs*.58+fs*1.2,lx=clamp(X,w/2+4,W-w/2-4);let row=0;while(ends[row]!=null&&ends[row]>lx-w/2-6)row++;ends[row]=lx+w/2;const yy=y0-34-row*fs*2;
         h+=`<line x1="${X}" x2="${lx}" y1="${y0}" y2="${yy+fs*.45}" stroke="${colOf(p.c)}" stroke-width="3"/><circle cx="${X}" cy="${y0}" r="9" fill="${colOf(p.c)}" stroke="#fffaf0" stroke-width="2"/>`;
         lab+=`<rect x="${lx-w/2}" y="${yy-fs*1.15}" width="${w}" height="${fs*1.6}" rx="${fs*.45}" fill="${colOf(p.c)}"/><text x="${lx}" y="${yy}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${fs}" font-family="Figtree,sans-serif">${esc(txt)}</text>`}
       h+=lab+`<path d="M${x(ok)} ${y0+8}l-12 22h24z" fill="#f4b73b"/><text x="${x(ok)}" y="${y0+30+fs*1.35}" text-anchor="middle" fill="#f4b73b" font-family="Alfa Slab One" font-size="${fs*1.05}">${esc(fmt(ok))}</text>`;s.innerHTML=h};draw();new ResizeObserver(draw).observe(s)}},
@@ -446,9 +484,9 @@ map:{name:'Kaartvraag',blurb:'Prik een plek aan op een lege kaart van Nederland,
     const mv=MapView($('#pMap',el),S.q.region,{pin:20,onPick:ll=>{pick=ll;mv.setPins([{...ll,c:colOf(myAnimal())}]);$('#pGo').disabled=false;(send.draft||(()=>{}))(ll)}});$('#pGo').onclick=()=>pick&&send(pick)},
   score(q,G){const R=REG[q.region],t={lat:+q.lat,lon:+q.lon},r={};for(const[pid,a]of Object.entries(G.ans)){if(!a.v||!isFinite(a.v.lat))continue;const d=hav(t,a.v);const p=d<=R.full?1000:Math.round(1000*Math.max(0,1-(d-R.full)/(R.max-R.full))**1.3);r[pid]={p,ok:p>=700,t:`${d<10?d.toFixed(1):fmt(d)} km ernaast`,d}}return r},
   reveal(q,G,res,el){const M=MAPS[q.region];el.innerHTML=`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:center;min-height:0"><div class="hmap" id="hMapR" style="--ar:${M.w/M.h}"></div><div class="board" id="hMapL"></div></div>`;
-    const t={lat:+q.lat,lon:+q.lon};const pins=Object.entries(G.ans).filter(([,a])=>a.v&&isFinite(a.v.lat)).map(([pid,a])=>({...a.v,c:colOf(G.players[pid]?.c),label:nameOf(G,pid),line:1,to:t}));
+    const t={lat:+q.lat,lon:+q.lon};const pins=Object.entries(G.ans).filter(([,a])=>a.v&&isFinite(a.v.lat)).map(([pid,a])=>({...a.v,c:colOf(PP(G,pid).c),label:nameOf(G,pid),line:1,to:t}));
     const mv=MapView($('#hMapR',el),q.region,{noPick:1,pin:22,pins:[...pins,{...t,star:1,label:q.label}]});setTimeout(()=>mv.fit([...pins,t],MAPS[q.region].w/(q.region==='world'?3:5)),400);
-    $('#hMapL',el).innerHTML=`<div class="ans" style="font-size:clamp(22px,2.4vw,40px)">${esc(q.label)}</div>`+Object.entries(res).sort((a,b)=>a[1].d-b[1].d).map(([pid,r])=>`<div class="rv">${av(nameOf(G,pid),G.players[pid]?.c)}<b>${esc(nameOf(G,pid))}</b><span class="p">${r.d<10?r.d.toFixed(1):fmt(r.d)} km</span></div>`).join('')}},
+    $('#hMapL',el).innerHTML=`<div class="ans" style="font-size:clamp(22px,2.4vw,40px)">${esc(q.label)}</div>`+Object.entries(res).sort((a,b)=>a[1].d-b[1].d).map(([pid,r])=>`<div class="rv">${av(nameOf(G,pid),PP(G,pid).c)}<b>${esc(nameOf(G,pid))}</b><span class="p">${r.d<10?r.d.toFixed(1):fmt(r.d)} km</span></div>`).join('')}},
 rank:{name:'Rangschik de aanwezigen',blurb:'"Wie is het rijkst?" Zet iedereen op volgorde; punten als je met de groep meedenkt.',
   def:()=>({text:'Zet iedereen op volgorde: wie is het rijkst?',subj:'',time:45}),
   edit:q=>area('Wie moet er op volgorde? Één naam per regel. Leeg = alle spelers die meedoen.','subj',q.subj,'Laat leeg voor alle spelers'),
@@ -475,7 +513,7 @@ fill:{name:'Maak het af',blurb:'Iedereen vult de zin zo grappig mogelijk aan, da
   pub:()=>({}),host:()=>'',
   play(q,S,send,el){el.innerHTML=`<textarea id="pIn" maxlength="140" placeholder="Jouw grappigste antwoord"></textarea><button class="btn gold" id="pGo" style="width:100%;margin-top:12px">Verstuur</button>`;$('#pIn').oninput=e=>{const v=e.target.value.trim();if(v)(send.draft||(()=>{}))(v)};$('#pGo').onclick=()=>{const v=$('#pIn').value.trim();if(v)send(v)}},
   hostVote:(q,G)=>`<div class="entries">${G.entries.map((e,k)=>`<div class="ent"><div class="eh">${lt(k)}</div>${esc(e.v)}</div>`).join('')}</div>`,
-  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Welke vind jij het best? (je eigen staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
+  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Welke vind jij het best? (je eigen staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine||e.a===Play.myActor()?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){const c=voteEntries(G),r={};for(const e of G.entries){const v=c[e.i]||0;r[e.pid]={p:100+250*v,ok:v>0,t:v?`${v} stem${v>1?'men':''} voor jouw antwoord`:'Geen stemmen, maar wel 100 punten voor de moeite'}}return r},
   reveal(q,G,res,el){const c=voteEntries(G),by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(pid);el.innerHTML=`<div class="entries">${G.entries.slice().sort((a,b)=>(c[b.i]||0)-(c[a.i]||0)).map(e=>`<div class="ent"><div class="eh">${pchip(G,e.pid)}<span class="stars">${c[e.i]||0} ★</span></div>${esc(e.v)}${voters(G,by[e.i]||[],'Stemmen van','Geen stemmen')}</div>`).join('')}</div>`}},
 bluf:{name:'Bluf-ronde',blurb:'Eén echt antwoord tussen geloofwaardige nep-antwoorden. Claude kan de nep-antwoorden bedenken.',
@@ -500,7 +538,7 @@ dict:{name:'Woordenboekspel',blurb:'Een onbekend woord: iedereen verzint een bet
   play(q,S,send,el){el.innerHTML=`<div class="ans" style="font-size:38px;margin-bottom:10px;word-break:break-word">${esc(S.q.word)}</div><textarea id="pIn" maxlength="160" placeholder="Verzin een overtuigende betekenis"></textarea><button class="btn gold" id="pGo" style="width:100%;margin-top:12px">Verstuur</button>`;$('#pIn').oninput=e=>{const v=e.target.value.trim();if(v)(send.draft||(()=>{}))(v)};$('#pGo').onclick=()=>{const v=$('#pIn').value.trim();if(v)send(v)}},
   entries:(q,G)=>[...Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v})),{pid:'__real',v:String(q.real).trim()}],
   hostVote:(q,G)=>`<div class="ans" style="font-size:clamp(30px,4vw,64px)">${esc(q.word)}</div><div class="entries">${G.entries.map((e,k)=>`<div class="ent"><div class="eh">${lt(k)}</div>${esc(e.v)}</div>`).join('')}</div>`,
-  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<div class="ans" style="font-size:30px;margin-bottom:6px">${esc(S.q.word)}</div><p class="mute" style="margin-top:0">Welke betekenis is de echte? (die van jou staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
+  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<div class="ans" style="font-size:30px;margin-bottom:6px">${esc(S.q.word)}</div><p class="mute" style="margin-top:0">Welke betekenis is de echte? (die van jou staat er niet tussen)</p><div class="list-btn">${S.ent.map((e,k)=>e.v===mine||e.a===Play.myActor()?'':`<button data-i="${esc(e.i)}"><b class="k" style="margin:0">${LET[k]}</b>${esc(e.v)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){const real=G.entries.find(e=>e.pid==='__real'),r={},c=voteEntries(G);const get=pid=>r[pid]=r[pid]||{p:0,ok:false,t:[]};
     for(const[pid,a]of Object.entries(G.votes)){if(real&&a.v===real.i){const x=get(pid);x.p+=1000;x.ok=true;x.t.push('Je koos de echte betekenis!')}else get(pid).t.push('Mis, dat was een bluf.')}
     for(const e of G.entries){if(e.pid==='__real')continue;const n=c[e.i]||0,x=get(e.pid);x.p+=500*n;if(n)x.t.push(`${n} speler${n>1?'s':''} trapte${n>1?'n':''} in jouw betekenis.`)}
@@ -521,7 +559,7 @@ draw:{name:'Teken het na',blurb:'Teken een opdracht of voorbeeld na. De zaal ste
     $('#pUn').onclick=()=>{st.pop();re()};$('#pCl').onclick=()=>{st.length=0;re()};$('#pGo').onclick=()=>{if(st.length)send(encDraw(st))}},
   hostVote(q,G){return`<div class="entries" id="hEnt">${G.entries.map((e,k)=>`<div class="ent" data-k="${k}"><div class="eh">${lt(k)}</div></div>`).join('')}</div>`},
   hostVoteAfter(q,G,el){G.entries.forEach((e,k)=>{const d=$(`[data-k="${k}"]`,el);if(d)d.append(drawCanvas(e.v,400))})},
-  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Tik op de beste tekening (je eigen staat er niet tussen).</p><div class="vgrid"></div>`;const g=$('.vgrid',el);S.ent.forEach((e,k)=>{if(e.v===mine)return;const b=document.createElement('button');b.dataset.i=e.i;b.setAttribute('aria-label','Tekening '+LET[k]);b.append(drawCanvas(e.v,300));g.append(b)});el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
+  playVote(q,S,send,el){const mine=me.a0;el.innerHTML=`<p class="mute" style="margin-top:0">Tik op de beste tekening (je eigen staat er niet tussen).</p><div class="vgrid"></div>`;const g=$('.vgrid',el);S.ent.forEach((e,k)=>{if(e.v===mine||e.a===Play.myActor())return;const b=document.createElement('button');b.dataset.i=e.i;b.setAttribute('aria-label','Tekening '+LET[k]);b.append(drawCanvas(e.v,300));g.append(b)});el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)}},
   score(q,G){if(G.ai){const r={};for(const e of G.entries){const j=G.ai[e.i]||{};const c=clamp(+j.cijfer||0,0,10);r[e.pid]={p:Math.round(c*100),ok:c>=6,t:`Claude gaf een ${c}: ${j.opm||''}`}}return r}return TYPES.fill.score(q,G)},
   reveal(q,G,res,el){const c=voteEntries(G);const sc=e=>G.ai?(+(G.ai[e.i]||{}).cijfer||0):(c[e.i]||0);const list=G.entries.slice().sort((a,b)=>sc(b)-sc(a));
     const by={};for(const[pid,a]of Object.entries(G.votes))(by[a.v]=by[a.v]||[]).push(pid);
@@ -613,8 +651,8 @@ const Maker={quiz:null,sel:0,
   renderBar(){const s=$('#mkSel');s.innerHTML=Store.all().map(q=>`<option value="${esc(q.id)}" ${q===this.quiz?'selected':''}>${esc(q.title||'Naamloos')}${q.ro?' (GitHub)':''}</option>`).join('');$('#mkTitle').value=this.quiz.title||'';
     $('#mkStore').textContent=Store.mode==='db'?'Quizzen worden online bewaard bij dit artifact; spelers kunnen ze niet lezen.':'Quizzen worden in deze browser bewaard. Gebruik Opslaan / openen om een bestand te downloaden.'},
   render(){this.renderBar();this.renderList();this.renderEd()},
-  renderList(){const qs=this.quiz.qs;$('#mkList').innerHTML=qs.length?qs.map((q,i)=>`<div class="qi ${i===this.sel?'sel':''}" data-i="${i}"><span class="n">${i+1}</span><div><div class="tx">${esc(q.text||'(nog geen vraag)')}</div><div class="ty">${TYPES[q.type].name}${q.ai?' · <span class="tag ai">AI, controleer</span>':''}</div></div><span class="mute">›</span></div>`).join(''):'<p class="mute">Nog geen vragen. Voeg er een toe of laat Claude een ronde maken.</p>'},
-  renderEd(){const el=$('#mkEd'),q=this.quiz.qs[this.sel];if(!q){el.innerHTML=`<h3>Begin met een vraag</h3><p class="mute">Kies links “Vraag toevoegen”.</p>`;return}const T=TYPES[q.type];
+  renderList(){const qs=this.quiz.qs;$('#mkList').innerHTML=`<div class="qi ${this.sel===-1?'sel':''}" data-i="-1"><span class="n">${dieSVG(5,'dsm')}</span><div><div class="tx">Dobbelspel-instellingen</div><div class="ty">${diceCfg(this.quiz).on?'Aan':'Uit'} · acties, snelle en persoonlijke vragen</div></div><span class="mute">›</span></div>`+(qs.length?qs.map((q,i)=>`<div class="qi ${i===this.sel?'sel':''}" data-i="${i}"><span class="n">${i+1}</span><div><div class="tx">${esc(q.text||'(nog geen vraag)')}</div><div class="ty">${TYPES[q.type].name}${q.ai?' · <span class="tag ai">AI, controleer</span>':''}</div></div><span class="mute">›</span></div>`).join(''):'<p class="mute">Nog geen vragen. Voeg er een toe of laat Claude een ronde maken.</p>')},
+  renderEd(){const el=$('#mkEd');if(this.sel===-1){el.oninput=el.onchange=el.onclick=null;return this.diceEd(el)}el.onchange=null;const q=this.quiz.qs[this.sel];if(!q){el.innerHTML=`<h3>Begin met een vraag</h3><p class="mute">Kies links “Vraag toevoegen”.</p>`;return}const T=TYPES[q.type];
     el.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Vraag ${this.sel+1}</h3><span class="tag">${T.name}</span></div>
       ${area('Vraag (zo staat hij op het scherm)','text',q.text)}
       ${T.edit(q)}
@@ -688,6 +726,11 @@ const Sfx={ctx:null,on:LS.get('pq.sfx',true),mus:LS.get('pq.mus',true),mt:null,
       case'up':T(330,t,.55,'sawtooth',.16,90);T(165,t,.55,'square',.08,60);break;
       case'reveal':for(let i=0;i<14;i++)this.noise(t+i*.045,.05,.05+i*.012,900);[523,659,784,1047].forEach(f=>T(f,t+.68,.9,'triangle',.11));break;
       case'whoosh':this.noise(t,.5,.18,600);T(200,t,.45,'sine',.08,900);break;
+      case'roll':for(let i=0;i<9;i++)this.noise(t+i*.09+Math.random()*.03,.05,.12,2500);break;
+      case'wrong':T(160,t,.35,'sawtooth',.14,90);break;
+      case'spin':for(let i=0;i<22;i++)T(1100,t+.08*i*(1+i/14),.03,'square',.05);break;
+      case'boom':this.noise(t,1.4,.9,40);T(120,t,1.2,'sine',.5,30);T(60,t,1.4,'triangle',.4,25);break;
+      case'alarm':for(let i=0;i<8;i++)T(i%2?620:880,t+i*.32,.3,'square',.12);break;
       case'win':[[523,0],[523,.15],[523,.3],[698,.45],[880,.75],[784,1.05],[1047,1.25]].forEach(([f,d])=>T(f,t+d,d>1.2?1.2:.25,'square',.08));[523,659,784].forEach(f=>T(f/2,t+1.25,1.3,'triangle',.12));break}},
   music(on){clearInterval(this.mt);this.mt=null;if(!on||!this.mus)return;this.init();if(!this.ctx)return;let st=0;const bass=[110,0,110,131,98,0,98,82],mel=[440,0,523,0,494,0,392,0,440,0,659,587,523,0,494,0];
     this.mt=setInterval(()=>{if(!this.ctx||this.ctx.state!=='running')return;const t=this.ctx.currentTime+.05;if(bass[st%8])this.tone(bass[st%8],t,.2,'triangle',.13);if(st%4===0)this.tone(140,t,.16,'sine',.22,45);if(st%2===1)this.noise(t,.04,.035,7000);const m=mel[st%16];if(m&&st%32>=16)this.tone(m,t,.14,'sine',.05);st++},210)},
@@ -698,8 +741,8 @@ const Host={timer:null,pubT:null,
     $('#hsFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const q=cleanQuiz(JSON.parse(await readFile(f)));q.id=uid();Store.save(q);this.newGame(q)}catch(err){toast('Dat is geen geldig quizbestand')}e.target.value=''};
     const sv=LS.get('pq.game');$('#hsResume').innerHTML=sv&&sv.phase!=='end'&&Date.now()-(sv.saved||0)<12*3600e3?`<div class="notice" style="margin-bottom:18px"><b>Er loopt nog een quiz.</b> ${esc(sv.quiz.title)}, code ${esc(sv.code)}, bij vraag ${Math.max(1,sv.qi+1)}. Ga verder waar je was; spelers komen vanzelf terug met dezelfde naam.<div style="margin-top:10px"><button class="btn gold" id="hsRes">Ga verder met deze quiz</button></div></div>`:'';
     const r=$('#hsRes');if(r)r.onclick=()=>{Sfx.init();G=sv;for(const p of Object.values(G.players))p.on=false;if((G.phase==='question'||G.phase==='vote')&&G.deadline)G.deadline=Date.now()+25000;this.start()}},
-  newGame(quiz){if(!quiz.qs.length){toast('Deze quiz heeft nog geen vragen');return}G={code:mkCode(),quiz:JSON.parse(JSON.stringify(quiz)),qi:-1,phase:'lobby',players:{},ans:{},votes:{},hist:{},entries:[],subj:[],key:'',t0:0,deadline:0};Sfx.init();this.start()},
-  start(){keepAwake();location.hash='#host-'+G.code;show('host');Net.stop();Net.host(G.code,(m,via)=>this.onMe(m,via),pid=>{const p=G.players[pid];if(p&&p.via==='room'){p.on=false;this.changed()}});
+  newGame(quiz){if(!quiz.qs.length){toast('Deze quiz heeft nog geen vragen');return}G={code:mkCode(),quiz:JSON.parse(JSON.stringify(quiz)),qi:-1,phase:'lobby',players:{},ans:{},votes:{},hist:{},entries:[],subj:[],key:'',t0:0,deadline:0};{const c=diceCfg(G.quiz);G.dice={on:c.on,mins:c.mins,bmin:c.bmin,bmax:c.bmax,used:{}}}Sfx.init();this.start()},
+  start(){G.dice=G.dice||{on:false,mins:60,bmin:120,bmax:240,used:{}};keepAwake();location.hash='#host-'+G.code;show('host');Net.stop();Net.host(G.code,(m,via)=>this.onMe(m,via),pid=>{const p=G.players[pid];if(p&&p.via==='room'){p.on=false;this.changed()}});
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),250);this.hb=setInterval(()=>this.publish(),3000);this.render()},
   q(){return G.quiz.qs[G.qi]},
   onMe(m,via){if(!m||typeof m.pid!=='string'||m.pid.length>40)return;let n=String(m.n||'').slice(0,20).trim();if(!n)return;let p=G.players[m.pid];const isNew=!p;
@@ -709,16 +752,19 @@ const Host={timer:null,pubT:null,
     const taken=k=>Object.entries(G.players).some(([id,q])=>id!==m.pid&&q.c===k),oldC=p.c,want=ANM[m.c]?m.c:null;
     if(want&&want!==p.c&&!taken(want))p.c=want;
     if(!p.c&&G.phase!=='lobby'){const free=ANI.map(a=>a[0]).filter(k=>!taken(k));p.c=free[Math.random()*free.length|0]||null}
-    p.seen=Date.now();p.via=via;const wasOn=p.on;p.on=true;if(m.d&&m.d.k===G.key)(G.drafts=G.drafts||{})[m.pid]=m.d.v;
-    let rec=false;if(m.a&&m.a.k===G.key&&(G.phase==='question'||G.phase==='vote')){const b=G.phase==='vote'?G.votes:G.ans;if(!(m.pid in b)&&this.valid(m.a.v,m.pid)){b[m.pid]={v:m.a.v,t:Date.now()-G.t0};rec=true;Sfx.play('answer')}}
+    p.seen=Date.now();p.via=via;const wasOn=p.on;p.on=true;if(G.teamMode&&G.phase!=='lobby'&&!this.actorOf(m.pid))this.fillTeams();const aid=this.actorOf(m.pid);if(aid&&m.d&&m.d.k===G.key&&!((G.drafts=G.drafts||{})[aid]))G.drafts[aid]=m.d.v;
+    let rec=false;if(m.a&&m.a.k===G.key&&!G.paused){const ph=G.phase,v=m.a.v;
+      if((ph==='question'||ph==='vote')&&aid){const b=ph==='vote'?G.votes:G.ans;if(!(aid in b)&&this.valid(v,aid)){b[aid]={v,t:Date.now()-G.t0,by:m.pid};rec=true;Sfx.play('answer')}}
+      else if(ph==='dice'&&v==='roll'&&G.dice.cur&&G.dice.cur.pid===m.pid)this.roll();
+      else if(ph==='duelpick')this.pickOpp(m.pid,v);else if(ph==='mini')this.miniAnswer(m.pid,v);else if(ph==='pickact')this.pickAct(m.pid,v);else if(ph==='bomb')this.bombAnswer(m.pid,v)}
     if(isNew||rec||!wasOn||oldC!==p.c)this.changed(rec);},
-  adopt(o,n){G.players[n]=G.players[o];delete G.players[o];const mv=b=>{if(b&&o in b){b[n]=b[o];delete b[o]}};Object.values(G.hist).forEach(mv);mv(G.ans);mv(G.votes);(G.entries||[]).forEach(e=>{if(e.pid===o)e.pid=n})},
+  adopt(o,n){G.players[n]=G.players[o];delete G.players[o];if(G.teams)for(const t of Object.values(G.teams))t.m=t.m.map(x=>x===o?n:x);if(G.order)G.order=G.order.map(x=>x===o?n:x);if(G.dice&&G.dice.q)G.dice.q=G.dice.q.map(x=>x===o?n:x);const mv=b=>{if(b&&o in b){b[n]=b[o];delete b[o]}};Object.values(G.hist).forEach(mv);mv(G.ans);mv(G.votes);(G.entries||[]).forEach(e=>{if(e.pid===o)e.pid=n})},
   valid(v,pid){const q=this.q();if(!q)return false;if(G.phase==='vote'){const e=G.entries.find(e=>e.i===v);return!!e&&e.pid!==pid}
     switch(q.type){case'mc':return Number.isInteger(v)&&v>=0&&v<4;case'dict':return typeof v==='string'&&v.length<=200;case'bluf':return Number.isInteger(v)&&v>=0&&v<(G.bopts||[]).length;case'open':case'fill':return typeof v==='string'&&v.length<=140;case'num':return typeof v==='number'&&isFinite(v);case'map':return v&&isFinite(v.lat)&&isFinite(v.lon);case'rank':return Array.isArray(v)&&v.length<=60&&v.every(x=>typeof x==='string');case'who':return typeof v==='string'&&G.subj.some(s=>s.i===v);case'draw':return typeof v==='string'&&v.length<=3600}return false},
   online(){return Object.entries(G.players).filter(([,p])=>p.on)},
-  changed(rec){this.publish();this.render(true);if(rec&&(G.phase==='question'||G.phase==='vote')){const b=G.phase==='vote'?G.votes:G.ans,on=this.online();const need=G.phase==='vote'?on.filter(([id])=>G.entries.some(e=>e.pid!==id)):on;if(on.length&&need.every(([id])=>id in b)){clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(G.phase==='question'||G.phase==='vote')this.next()},900)}}},
+  changed(rec){this.publish();this.render(true);if(rec&&(G.phase==='question'||G.phase==='vote')){const b=G.phase==='vote'?G.votes:G.ans,on=this.actors().filter(a=>a.on);const need=G.phase==='vote'?on.filter(a=>G.entries.some(e=>e.pid!==a.i)):on;if(on.length&&need.every(a=>a.i in b)){clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(G.phase==='question'||G.phase==='vote')this.next()},900)}}},
   tick(){if(!G)return;const now=Date.now();for(const p of Object.values(G.players))if(p.via!=='room'&&p.on&&now-(p.seen||0)>10000){p.on=false;this.changed()}
-    if(G.deadline&&(G.phase==='question'||G.phase==='vote')){const left=Math.max(0,G.deadline-now);this.drawTimer(left);const sec=Math.ceil(left/1000);if(sec!==this.lastSec){this.lastSec=sec;if(sec>0&&sec<=5)Sfx.play('tick')}if(left<=0){G.deadline=0;Sfx.play('up');clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(G&&(G.phase==='question'||G.phase==='vote'))this.next()},1000)}}},
+    if(G.paused)return;this.diceTick(now);if(G.deadline&&(G.phase==='question'||G.phase==='vote')){const left=Math.max(0,G.deadline-now);this.drawTimer(left);const sec=Math.ceil(left/1000);if(sec!==this.lastSec){this.lastSec=sec;if(sec>0&&sec<=5)Sfx.play('tick')}if(left<=0){G.deadline=0;Sfx.play('up');clearTimeout(this.autoT);this.autoT=setTimeout(()=>{if(G&&(G.phase==='question'||G.phase==='vote'))this.next()},1000)}}},
   drawTimer(left){const t=$('#hTimer');if(!t)return;const q=this.q(),tot=(G.phase==='vote'?q.vtime:q.time)*1000||1,f=left/tot;t.querySelector('.arc').setAttribute('stroke-dasharray',`${f*276} 276`);t.querySelector('text').textContent=Math.ceil(left/1000);t.querySelector('.arc').setAttribute('stroke',f<.25?'#ff6b6b':'#f4b73b')},
   score(pid){let s=0;for(const r of Object.values(G.hist))s+=(r[pid]?.p||0);return s},
   pub(){const q=this.q(),T=q&&TYPES[q.type],ph=G.phase;const res=(ph==='reveal'||ph==='scores')?G.hist[G.qi]||{}:null;
@@ -726,22 +772,28 @@ const Host={timer:null,pubT:null,
       q:q&&ph!=='lobby'&&ph!=='end'?{type:q.type,text:q.text,...T.pub(q,G)}:null,
       pl:Object.entries(G.players).map(([i,p])=>({i,n:p.n,c:p.c,s:this.score(i),on:!!p.on})),
       res:res?Object.fromEntries(Object.entries(res).map(([k,r])=>[k,{p:r.p,ok:r.ok,t:r.t}])):null,
-      ent:ph==='vote'?G.entries.map(e=>({i:e.i,v:e.v})):null,
-      got:Object.keys(ph==='vote'?G.votes:G.ans)}},
+      ent:ph==='vote'?G.entries.map(e=>({i:e.i,v:e.v,a:e.pid})):null,
+      got:Object.keys(ph==='vote'?G.votes:G.ans),paused:!!G.paused,
+      tm:G.teamMode&&G.teams?this.seat(Object.keys(G.teams)).map(i=>({i,n:G.teams[i].n,c:G.teams[i].c,m:G.teams[i].m,s:this.score(i)})):null,
+      dx:this.pubDice()}},
+  pubDice(){const ph=G.phase,m=G.mini,b=G.bomb,c=G.dice&&G.dice.cur;if(!['dice','dicedone','wheel','duelpick','mini','pickact','minires','boom','bomb','gameover'].includes(ph))return null;
+    return{cur:c?{pid:c.pid,v:c.v,st:c.st,x:c.st==='done'&&c.f?c.f.x:''}:null,roller:m?.roller,ra:m?this.actorOf(m.roller):null,kind:m?.kind,title:m?MINI[m.kind]?.n:'',
+      opp:ph==='duelpick'?this.actors().filter(a=>a.on&&a.i!==this.actorOf(m.roller)).map(a=>a.i):null,parts:m?.parts,q:ph==='mini'&&m.q?{text:m.q.text,opts:m.q.opts}:null,got:m&&m.ans?Object.keys(m.ans):[],wrong:m?.wrong||[],acts:ph==='pickact'?m.acts:null,txt:m?.txt,lost:b?.lost,
+      bomb:ph==='bomb'&&b?{h:b.h,q:{text:b.q.text,opts:b.q.opts},pen:b.pen?Math.max(0,b.pen-Date.now()):0}:null,mdl:ph==='mini'&&m?.dl?Math.max(0,m.dl-Date.now()):0}},
   publish(){if(!G)return;clearTimeout(this.pubT);this.pubT=setTimeout(()=>{Net.publish(this.pub());const s={...G,saved:Date.now()};LS.set('pq.game',s)},60)},
-  setPhase(ph,secs){G.phase=ph;G.key=(ph==='question'||ph==='vote')?G.qi+':'+ph+':'+uid():'';G.deadline=secs>0?Date.now()+secs*1000:0;G.t0=Date.now();G.drafts={};this.lastSec=0;this.publish();this.render();
-    const live=ph==='question'||ph==='vote';Sfx.music(live);Sfx.play({question:'start',vote:'start',reveal:'reveal',scores:'whoosh',end:'win'}[ph])},
+  setPhase(ph,secs){G.phase=ph;G.key=G.qi+':'+ph+':'+uid();if(ph!=='bomb')this.stopLoops&&this.stopLoops();G.deadline=secs>0?Date.now()+secs*1000:0;G.t0=Date.now();G.drafts={};this.lastSec=0;this.publish();this.render();
+    const live=ph==='question'||ph==='vote';Sfx.music(live);Sfx.play({question:'start',vote:'start',reveal:'reveal',scores:'whoosh',end:'win',gameover:'alarm',minires:'reveal',dicedone:'whoosh'}[ph])},
   toScores(){if(G&&G.phase==='reveal'&&G.qi<G.quiz.qs.length-1)this.setPhase('scores')},
   ask(i){G.qi=i;G.ans={};G.votes={};G.entries=[];G.ai=null;G.ovr=null;G.bopts=null;G.bok=-1;const q=this.q();G.subj=(q.type==='rank'||q.type==='who')?subjectsOf(q,G):[];
     if((q.type==='rank'||q.type==='who')&&G.subj.length<2){toast('Voor deze vraag zijn minstens 2 namen nodig; vraag overgeslagen');G.hist[i]={};return this.ask2(i+1)}if(TYPES[q.type].prep)TYPES[q.type].prep(q,G);this.setPhase('question',+q.time||0)},
   ask2(i){if(i>=G.quiz.qs.length){this.setPhase('end');return}this.ask(i)},
-  useDrafts(){if(!(G.phase==='question'||G.phase==='vote'))return;const b=G.phase==='vote'?G.votes:G.ans;for(const[pid,v]of Object.entries(G.drafts||{}))if(!(pid in b)&&G.players[pid]&&this.valid(v,pid))b[pid]={v,t:Date.now()-G.t0,auto:true};G.drafts={}},
+  useDrafts(){if(!(G.phase==='question'||G.phase==='vote'))return;const b=G.phase==='vote'?G.votes:G.ans;for(const[pid,v]of Object.entries(G.drafts||{}))if(!(pid in b)&&PP(G,pid).n&&this.valid(v,pid))b[pid]={v,t:Date.now()-G.t0,auto:true};G.drafts={}},
   async next(){clearTimeout(this.autoT);this.useDrafts();const q=this.q(),T=q&&TYPES[q.type];
     switch(G.phase){
-      case'lobby':return this.ask(0);
+      case'lobby':this.fillTeams();if(this.diceOn())G.dice.end=Date.now()+G.dice.mins*60000;return this.ask(0);
       case'question':if(T.vote&&Object.keys(G.ans).length){G.entries=shuffle(T.entries?T.entries(q,G):Object.entries(G.ans).map(([pid,a])=>({pid,v:a.v}))).map((e,k)=>({...e,i:'e'+k}));
           if(q.type==='draw'&&q.judge==='ai'&&await use('sample')){this.setPhase('judge');return this.judge()}
-          if(!T.entries&&Object.keys(G.ans).length<2&&this.online().length<2){return this.reveal()}return this.setPhase('vote',+q.vtime||30)}return this.reveal();
+          if(!T.entries&&Object.keys(G.ans).length<2&&this.actors().filter(a=>a.on).length<2){return this.reveal()}return this.setPhase('vote',+q.vtime||30)}return this.reveal();
       case'vote':case'judge':return this.reveal();
       case'reveal':if(G.qi===G.quiz.qs.length-1)return this.setPhase('end');return this.ask2(G.qi+1);
       case'scores':return this.ask2(G.qi+1);}},
@@ -755,29 +807,33 @@ const Host={timer:null,pubT:null,
     catch(e){toast('Claude kon niet jureren, de spelers stemmen');if(G.phase==='judge')this.setPhase('vote',+q.vtime||30)}},
   render(soft){if(!G||!$('#v-host').classList.contains('on'))return;const q=this.q(),T=q&&TYPES[q.type],ph=G.phase,on=this.online();
     $('#hCode').textContent=G.code;$('#hInfo').textContent=ph==='lobby'?G.quiz.title:ph==='end'?'Eindstand':`Vraag ${G.qi+1} van ${G.quiz.qs.length} · ${T.name}`;
-    const b=ph==='vote'?G.votes:G.ans;$('#hCount').textContent=(ph==='question'||ph==='vote')?`${Object.keys(b).length}/${on.length} ${ph==='vote'?'gestemd':'beantwoord'}`:`${on.length} speler${on.length===1?'':'s'}`;
-    if(soft&&!(ph==='lobby'||ph==='scores'))return;
+    const b=ph==='vote'?G.votes:G.ans;$('#hCount').textContent=(ph==='question'||ph==='vote')?`${Object.keys(b).length}/${this.actors().filter(a=>a.on).length} ${ph==='vote'?'gestemd':'beantwoord'}`:`${on.length} speler${on.length===1?'':'s'}`;
+    if(soft&&!(ph==='lobby'||ph==='scores'||ph==='mini'))return;
     const M=$('#hMain'),B=$('#hBot');let primary='';
-    if(ph==='lobby'){const url=joinUrl(G.code);M.innerHTML=`<div class="lobby"><div><p class="h-sub" style="margin:0">Ga naar de link of scan de code en vul in:</p><div class="big">${esc(G.code)}</div><p class="h-sub" style="word-break:break-all;margin:6px 0 10px">${esc(url||'Open de pubquiz en kies Meedoen')}</p>${note('style="margin:0 0 16px;font-size:clamp(14px,1.3vw,20px)"')}<div class="chips" id="hChips"></div></div><div class="qr" id="hQR"></div></div>`;
+    if(['dice','dicedone','wheel','duelpick','mini','pickact','minires','boom','bomb','gameover'].includes(ph)){$('#hInfo').textContent=ph==='gameover'?'Einde':ph==='bomb'||ph==='boom'?'Het bomspel':ph==='dice'||ph==='dicedone'?'Dobbelmoment':'Minigame';return this.renderDice(M,B)}
+    if(ph==='lobby'){const url=joinUrl(G.code);M.innerHTML=`<div class="lobby"><div><p class="h-sub" style="margin:0">Ga naar de link of scan de code en vul in:</p><div class="big">${esc(G.code)}</div><p class="h-sub" style="word-break:break-all;margin:6px 0 10px">${esc(url||'Open de pubquiz en kies Meedoen')}</p>${note('style="margin:0 0 16px;font-size:clamp(14px,1.3vw,20px)"')}<div class="chips" id="hChips"></div></div><div class="qr" id="hQR"></div></div>`;if(G.teamMode&&G.teams)setTimeout(()=>{const c=$('#hChips');if(c)c.outerHTML=`<div class="tgrid">${this.seat(Object.keys(G.teams)).map(i=>{const t=G.teams[i];return`<div class="tbox"><b style="color:${colOf(t.c)}">${esc(t.n)}</b><div class="tmem">${t.m.map(p=>G.players[p]?pchip(G,p):'').join('')||'<span class="mute">leeg</span>'}</div></div>`}).join('')}</div>`},0);
       this.qr(url);$('#hChips').innerHTML=Object.entries(G.players).map(([id,p])=>`<span class="chip ${p.on?'':'off'}">${av(p.n,p.c)}${esc(p.n)}<button data-kick="${esc(id)}" aria-label="Verwijder">×</button></span>`).join('')||'<span class="mute h-sub">Wachten op spelers…</span>';
       $('#hChips').onclick=e=>{const k=e.target.dataset.kick;if(k){delete G.players[k];this.changed()}};primary=`Start de quiz`}
     else if(ph==='question'||ph==='judge'){M.innerHTML=`<h2 class="h-q">${esc(q.text)}</h2>${q.img?`<img class="himg" src="${q.img}" alt="">`:''}${T.host(q,G)}${ph==='judge'?'<p class="h-sub">Claude bekijkt de tekeningen…</p>':''}`;if(T.hostAfter)T.hostAfter(q,M);primary=T.vote?'Stop en ga stemmen':'Stop en toon antwoord'}
     else if(ph==='vote'){M.innerHTML=`<h2 class="h-q" style="font-size:clamp(22px,2.6vw,42px)">${esc(q.text)}</h2><p class="h-sub" style="margin:0">Stem nu op je telefoon!</p>${T.hostVote(q,G)}`;if(T.hostVoteAfter)T.hostVoteAfter(q,G,M);primary='Stop stemmen'}
-    else if(ph==='reveal'){M.innerHTML=`<h2 class="h-q" style="font-size:clamp(22px,2.6vw,42px)">${esc(q.text)}</h2><div id="hRev" style="min-height:0;display:flex;flex-direction:column;gap:14px"></div>`;T.reveal(q,G,G.hist[G.qi]||{},$('#hRev'));const res=G.hist[G.qi]||{};const rr=Object.entries(G.players).map(([i,p])=>({p,v:res[i]?.p})).sort((a,b)=>(b.v??-1)-(a.v??-1));M.insertAdjacentHTML('beforeend',`<div class="rstrip">${rr.map(r=>`<span class="chip">${av(r.p.n,r.p.c)}${esc(r.p.n)}<b class="${r.v?'plus':'zero'}">${r.v==null?'–':'+'+fmt(r.v)}</b></span>`).join('')}</div>`);primary=G.qi===G.quiz.qs.length-1?'Naar de eindstand':'Volgende vraag'}
+    else if(ph==='reveal'){M.innerHTML=`<h2 class="h-q" style="font-size:clamp(22px,2.6vw,42px)">${esc(q.text)}</h2><div id="hRev" style="min-height:0;display:flex;flex-direction:column;gap:14px"></div>`;T.reveal(q,G,G.hist[G.qi]||{},$('#hRev'));const res=G.hist[G.qi]||{};const rr=this.actors().map(p=>({p,v:res[p.i]?.p})).sort((a,b)=>(b.v??-1)-(a.v??-1));M.insertAdjacentHTML('beforeend',`<div class="rstrip">${rr.map(r=>`<span class="chip">${av(r.p.n,r.p.c)}${esc(r.p.n)}<b class="${r.v?'plus':'zero'}">${r.v==null?'–':'+'+fmt(r.v)}</b></span>`).join('')}</div>`);primary=G.qi===G.quiz.qs.length-1?'Naar de eindstand':'Volgende vraag'}
     else if(ph==='scores'){this.board(M,'Tussenstand');primary='Volgende vraag'}
     else if(ph==='end'){this.podium(M);primary=''}
+    const lobbyX=ph==='lobby'?`<button class="btn ghost" id="hTeams">${G.teamMode?'Teams ('+Object.keys(G.teams||{}).length+')':'Teams en zitvolgorde'}</button><button class="btn ghost" id="hDice">Dobbelspel: ${this.diceOn()?'aan':'uit'}</button>`:'';
+    const rollX=ph==='reveal'&&this.diceOn()?this.rollBtns():'';
     const timed=(ph==='question'||ph==='vote')&&G.deadline;
     B.innerHTML=`${timed?`<svg class="timer" id="hTimer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,250,240,.15)" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="#f4b73b" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276 276"/><text x="50" y="62" text-anchor="middle" font-size="34"></text></svg><button class="btn sm ghost" id="hMore">+15 s</button>`:''}
-      <span class="sp"></span>${ph==='reveal'&&G.qi<G.quiz.qs.length-1?`<button class="btn ghost" id="hSc">Tussenstand</button>`:''}${primary?`<button class="btn gold" id="hNext">${primary} →</button>`:`<a class="btn gold" href="#host">Nieuwe quiz</a>`}`;
-    const nx=$('#hNext');if(nx)nx.onclick=()=>this.next();const sc=$('#hSc');if(sc)sc.onclick=()=>this.toScores();const mo=$('#hMore');if(mo)mo.onclick=()=>{G.deadline+=15000;this.publish()};if(timed)this.drawTimer(G.deadline-Date.now())},
-  board(M,title){const rows=Object.entries(G.players).map(([i,p])=>({i,p,s:this.score(i),d:G.hist[G.qi]?.[i]?.p||0})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...rows.map(r=>r.s));
+      ${lobbyX}${rollX}<span class="sp"></span>${ph==='reveal'&&G.qi<G.quiz.qs.length-1?`<button class="btn ghost" id="hSc">Tussenstand</button>`:''}${primary?`<button class="btn gold" id="hNext">${primary} →</button>`:`<a class="btn gold" href="#host">Nieuwe quiz</a>`}`;
+    const nx=$('#hNext');if(nx)nx.onclick=()=>this.next();const ht=$('#hTeams');if(ht)ht.onclick=()=>this.teamsModal();const hd=$('#hDice');if(hd)hd.onclick=()=>this.diceModal();this.wireAfter();const sc=$('#hSc');if(sc)sc.onclick=()=>this.toScores();const mo=$('#hMore');if(mo)mo.onclick=()=>{G.deadline+=15000;this.publish()};if(timed)this.drawTimer(G.deadline-Date.now())},
+  board(M,title){const rows=this.actors().map(p=>({i:p.i,p,s:this.score(p.i),d:G.hist[G.qi]?.[p.i]?.p||0})).sort((a,b)=>b.s-a.s);const mx=Math.max(1,...rows.map(r=>r.s));
     M.innerHTML=`<h2 class="h-q" style="font-size:clamp(26px,3vw,48px)">${title}</h2><div class="board">${rows.slice(0,10).map((r,k)=>`<div class="brow"><span class="rk">${k+1}</span><div class="bw"><div class="bf" style="width:0;background:${colOf(r.p.c)}" data-w="${r.s/mx*100}"></div><span class="nm">${av(r.p.n,r.p.c)}${esc(r.p.n)}</span></div><span class="sc">${r.d?`<span class="dl">+${fmt(r.d)}</span>`:''}${fmt(r.s)}</span></div>`).join('')}</div>${rows.length>10?`<p class="mute">en nog ${rows.length-10} spelers</p>`:''}`;
     requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.bf',M).forEach(b=>b.style.width=Math.max(4,b.dataset.w)+'%')))},
-  podium(M){const rows=Object.entries(G.players).map(([i,p])=>({p,s:this.score(i)})).sort((a,b)=>b.s-a.s);const o=[rows[1],rows[0],rows[2]],h=[62,100,44],col=['#d9dde3','#f4b73b','#d08a4e'],nr=[2,1,3];
+  podium(M){const rows=this.actors().map(p=>({p,s:this.score(p.i)})).sort((a,b)=>b.s-a.s);const o=[rows[1],rows[0],rows[2]],h=[62,100,44],col=['#d9dde3','#f4b73b','#d08a4e'],nr=[2,1,3];
     M.innerHTML=`<h2 class="h-q" style="text-align:center;max-width:none">${rows[0]?esc(rows[0].p.n)+' wint!':'Einde'}</h2><div class="pod">${o.map((r,k)=>r?`<div><div class="who">${av(r.p.n,r.p.c,52)}<br>${esc(r.p.n)}<br><span class="slab" style="color:var(--gold)">${fmt(r.s)}</span></div><div class="blk" style="height:${h[k]*0.32}vh;background:${col[k]};animation-delay:${[.4,.9,0][k]}s">${nr[k]}</div></div>`:'<div></div>').join('')}</div>`},
   qr(url){const el=$('#hQR');if(!el)return;if(!url||!window.qrcode){el.style.display='none';return}try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){el.style.display='none'}}};
 function joinUrl(code){if(IN_CLAUDE)return ARTIFACT_URL?ARTIFACT_URL+'#join-'+code:'';return location.href.split('#')[0]+'#join-'+code}
 $('#hsList').onclick=e=>{const d=e.target.closest('[data-id]');if(d)Host.newGame(Store.get(d.dataset.id))};
+$('#hAdm').onclick=()=>{if(G)Host.panel()};
 $('#hSnd').onclick=()=>{Sfx.on=!Sfx.on;LS.set('pq.sfx',Sfx.on);Sfx.init();Sfx.btns();if(Sfx.on)Sfx.play('answer')};
 $('#hMus').onclick=()=>{Sfx.mus=!Sfx.mus;LS.set('pq.mus',Sfx.mus);Sfx.init();Sfx.btns();Sfx.music(Sfx.mus&&G&&(G.phase==='question'||G.phase==='vote'))};Sfx.btns();
 $('#hFull').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>toast('Volledig scherm is hier niet toegestaan'))};
@@ -802,28 +858,220 @@ const Play={
   join(code){pCode=code;keepAwake();if(location.hash!=='#join-'+code)history.replaceState(null,'','#join-'+code);PS=null;pRk='';pStatus='';Net.stop();
     Net.join(code,S=>this.onS(S),st=>{pStatus=st;if(!PS)this.render()});Net.push(wire());clearInterval(this.hb);this.hb=setInterval(()=>Net.push(wire()),3000);this.render();
     clearTimeout(this.slow);this.slow=setTimeout(()=>{if(!PS){pStatus=pStatus||'traag';this.render()}},12000)},
-  onS(S){if(!S||S.code!==pCode)return;S._rx=Date.now();PS=S;const mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(me.pid);const rk=[S.ph,S.qi,S.key,mine||got,S.ph==='lobby'?S.pl.map(p=>p.i+':'+p.c).join(','):''].join('|');if(rk!==pRk){pRk=rk;this.render()}else this.live()},
+  onS(S){if(!S||S.code!==pCode)return;S._rx=Date.now();PS=S;const my=this.myActor(S),mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(my);const D=S.dx||{};const rk=[S.ph,S.qi,S.key,mine||got,S.paused,my,S.ph==='lobby'?S.pl.map(p=>p.i+':'+p.c).join(',')+JSON.stringify(S.tm||''):'',D.cur?D.cur.st:'',(D.got||[]).includes(my),(D.wrong||[]).includes(my),D.bomb?(D.bomb.pen>0)+D.bomb.h:''].join('|');if(rk!==pRk){pRk=rk;this.render()}else this.live()},
   draft(v){if(!PS||!(PS.ph==='question'||PS.ph==='vote'))return;if(me.a&&me.a.k!==PS.key)me.a=null;me.d={k:PS.key,v};clearTimeout(this.dt);this.dt=setTimeout(()=>Net.push(wire()),350)},
   flush(){if(this.dt){clearTimeout(this.dt);this.dt=null;Net.push(wire())}},
-  send(v){if(!PS)return;try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}clearTimeout(this.dt);this.dt=null;me.d=null;me.a={k:PS.key,v};if(PS.ph==='question')me.a0=v;LS.set('pq.me',me);Net.push(wire());pRk='';this.onS(PS)},
-  top(){const S=PS,mine=S&&S.pl.find(p=>p.i===me.pid);$('#pTop').innerHTML=`${av(mine?mine.n:me.n,mine?mine.c:me.c)}<span>${esc(mine?mine.n:me.n)}</span><span id="pConn" class="mute" style="font-size:13px"></span><span class="sp"></span>${S&&S.q?`<span class="mute">${S.qi+1}/${S.n}</span>`:''}<span class="pts">${fmt(mine?mine.s:0)}</span><span id="pT" class="slab" style="min-width:2ch;text-align:right"></span>`},
+  send(v){if(!PS||PS.paused)return;try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}clearTimeout(this.dt);this.dt=null;me.d=null;me.a={k:PS.key,v};if(PS.ph==='question')me.a0=v;if(typeof v==='string'&&v.length>3400)return;LS.set('pq.me',me);Net.push(wire());pRk='';this.onS(PS)},
+  top(){const S=PS,mine=S&&S.pl.find(p=>p.i===me.pid),tm=S&&S.tm&&S.tm.find(t=>t.m.includes(me.pid)),sc=tm?tm.s:mine?mine.s:0;$('#pTop').innerHTML=`${av(mine?mine.n:me.n,mine?mine.c:me.c)}<span>${esc(mine?mine.n:me.n)}${tm?` <span class="mute" style="font-weight:600">· ${esc(tm.n)}</span>`:''}</span><span id="pConn" class="mute" style="font-size:13px"></span><span class="sp"></span>${S&&S.q?`<span class="mute">${S.qi+1}/${S.n}</span>`:''}<span class="pts">${fmt(sc)}</span><span id="pT" class="slab" style="min-width:2ch;text-align:right"></span>`},
   live(){this.top();this.tick()},
-  tick(){const t=$('#pT');if(!t||!PS)return;const cn=$('#pConn');if(cn)cn.textContent=Date.now()-PS._rx>11000?'verbinding herstellen…':'';if(PS.dl&&(PS.ph==='question'||PS.ph==='vote')){const left=Math.max(0,Math.ceil((PS.dl-(Date.now()-PS._rx))/1000));t.textContent=left;if(left<=1)this.flush()}else t.textContent=''},
+  tick(){const t=$('#pT');if(!t||!PS)return;const cn=$('#pConn');if(cn)cn.textContent=Date.now()-PS._rx>11000?'verbinding herstellen…':'';if(PS.paused){t.textContent='';return}if(PS.dl&&(PS.ph==='question'||PS.ph==='vote')){const left=Math.max(0,Math.ceil((PS.dl-(Date.now()-PS._rx))/1000));t.textContent=left;if(left<=1)this.flush()}else if(PS.ph==='mini'&&PS.dx&&PS.dx.mdl){t.textContent=Math.max(0,Math.ceil((PS.dx.mdl-(Date.now()-PS._rx))/1000))}else t.textContent=''},
   render(){const S=PS,el=$('#pMain');el.onclick=null;
     if(!S){this.top();const msg={'geen-claude':`<h2>Verbinden lukt hier niet</h2><p class="mute">In de Claude-versie moet je met een Claude-account zijn ingelogd en door de quizmaster voor deze pagina zijn uitgenodigd.</p>`,'geen-internet':`<h2>Geen internet</h2><p class="mute">Controleer of je telefoon online is (liefst op de wifi van de quizmaster).</p>`,'geen-host':`<h2>Geen quiz gevonden</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`,'traag':`<h2>Nog geen contact…</h2><p class="mute">Klopt de code ${esc(pCode)}? Staat de lobby open op het grote scherm?</p>`}[pStatus]||`<h2>Verbinden…</h2><p class="mute">Code ${esc(pCode)}</p>`;
       el.innerHTML=`<div class="big-msg">${msg}<button class="btn ghost" id="pBack" style="margin-top:16px">Andere code</button></div>`;$('#pBack').onclick=()=>{Net.stop();this.form('')};return}
-    this.top();const mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(me.pid),q=S.q,T=q&&TYPES[q.type];
+    this.top();const my=this.myActor(S),mine=me.a&&me.a.k===S.key,got=(S.got||[]).includes(my),q=S.q,T=q&&TYPES[q.type];
+    if(S.paused&&S.ph!=='lobby'){el.innerHTML='<div class="big-msg"><h2>Pauze</h2><p class="mute">Even wachten op de quizmaster.</p></div>';return}
+    if(this.renderDice(S,el))return;
     if(S.ph==='lobby'){const ent=S.pl.find(p=>p.i===me.pid);if(!ent){el.innerHTML='<div class="big-msg"><h2>Aanmelden…</h2></div>';return}
       if(!ent.c||this.pick){const taken=new Set(S.pl.filter(p=>p.i!==me.pid&&p.c).map(p=>p.c));el.innerHTML=`<h2 class="p-q">Kies je dier</h2><div class="anis">${ANI.map(([k,e,c])=>`<button data-k="${k}" ${taken.has(k)?'disabled':''} class="${ent.c===k?'on':''}" style="background:${c}" aria-label="${k}">${e}</button>`).join('')}</div><p class="mute" style="font-size:14px">Doorzichtige dieren zijn al gekozen.</p>`;
         el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;me.c=b.dataset.k;LS.set('pq.me',me);this.pick=false;Net.push(wire());pRk='';el.innerHTML='<div class="big-msg"><h2>Even kijken…</h2></div>'};return}
-      el.innerHTML=`<div class="big-msg">${av(ent.n,ent.c,110)}<h2 style="margin-top:16px">Je zit erin!</h2><p class="mute">Kijk naar het grote scherm. ${S.pl.filter(p=>p.on).length} spelers aanwezig.</p><button class="btn ghost" id="pPick" style="margin-top:8px">Ander dier kiezen</button></div>`;$('#pPick').onclick=()=>{this.pick=true;this.render()};return}
+      el.innerHTML=`<div class="big-msg">${av(ent.n,ent.c,110)}<h2 style="margin-top:16px">Je zit erin!</h2>${S.tm&&my?`<p style="font-size:20px;font-weight:800;margin:4px 0">Team ${esc(S.tm.find(t=>t.i===my)?.n||'')}</p>`:''}<p class="mute">Kijk naar het grote scherm. ${S.pl.filter(p=>p.on).length} spelers aanwezig.</p><button class="btn ghost" id="pPick" style="margin-top:8px">Ander dier kiezen</button></div>`;$('#pPick').onclick=()=>{this.pick=true;this.render()};return}
     if(S.ph==='question'||S.ph==='vote'){if(mine||got){el.innerHTML=`<div class="big-msg"><h2>${S.ph==='vote'?'Stem binnen!':'Antwoord binnen!'}</h2><p class="mute">Even wachten op de rest…</p></div>`;return}
       el.innerHTML=`<h2 class="p-q">${esc(q.text)}</h2><div id="pAns"></div>`;const box=$('#pAns');const send=v=>this.send(v);send.draft=v=>this.draft(v);
       if(S.ph==='vote'){if(!S.ent||!T.playVote){el.innerHTML='<div class="big-msg"><h2>Even wachten…</h2></div>';return}T.playVote(q,S,send,box)}else T.play(q,S,send,box);return}
     if(S.ph==='judge'){el.innerHTML=`<div class="big-msg"><h2>Claude jureert…</h2><p class="mute">Kijk naar het grote scherm.</p></div>`;return}
-    if(S.ph==='reveal'){const r=S.res&&S.res[me.pid];try{navigator.vibrate&&navigator.vibrate(r&&r.ok?[60,50,60]:r?200:0)}catch(e){}el.innerHTML=r?`<div class="res" style="background:${r.ok?'#1f8f57':r.p>0?'#a77612':'#9b2c2c'}"><div class="pp">+${fmt(r.p)}</div><p style="font-size:19px;font-weight:800;margin:10px 0 0">${esc(r.t)}</p></div>`:`<div class="big-msg"><h2>Niet beantwoord</h2><p class="mute">Volgende keer beter!</p></div>`;return}
-    if(S.ph==='scores'||S.ph==='end'){const pl=S.pl.slice().sort((a,b)=>b.s-a.s),k=pl.findIndex(p=>p.i===me.pid);el.innerHTML=`<div class="big-msg"><p class="mute">${S.ph==='end'?'Eindstand':'Tussenstand'}</p><h2 style="font-size:64px;color:var(--gold)">${k>=0?k+1+'e':'–'}</h2><p style="font-size:20px;font-weight:800">${fmt(k>=0?pl[k].s:0)} punten</p>${k>0?`<p class="mute">${fmt(pl[k-1].s-pl[k].s)} punten achter ${esc(pl[k-1].n)}</p>`:k===0?'<p class="mute">Jij staat bovenaan!</p>':''}</div>`}}};
+    if(S.ph==='reveal'){const r=S.res&&S.res[my];try{navigator.vibrate&&navigator.vibrate(r&&r.ok?[60,50,60]:r?200:0)}catch(e){}el.innerHTML=r?`<div class="res" style="background:${r.ok?'#1f8f57':r.p>0?'#a77612':'#9b2c2c'}"><div class="pp">+${fmt(r.p)}</div><p style="font-size:19px;font-weight:800;margin:10px 0 0">${esc(r.t)}</p></div>`:`<div class="big-msg"><h2>Niet beantwoord</h2><p class="mute">Volgende keer beter!</p></div>`;return}
+    if(S.ph==='scores'||S.ph==='end'){const pl=(S.tm||S.pl).slice().sort((a,b)=>b.s-a.s),k=pl.findIndex(p=>p.i===my);el.innerHTML=`<div class="big-msg"><p class="mute">${S.ph==='end'?'Eindstand':'Tussenstand'}</p><h2 style="font-size:64px;color:var(--gold)">${k>=0?k+1+'e':'–'}</h2><p style="font-size:20px;font-weight:800">${fmt(k>=0?pl[k].s:0)} punten</p>${k>0?`<p class="mute">${fmt(pl[k-1].s-pl[k].s)} punten achter ${esc(pl[k-1].n)}</p>`:k===0?'<p class="mute">Jij staat bovenaan!</p>':''}</div>`}}};
 setInterval(()=>{if($('#v-play').classList.contains('on'))Play.tick()},300);
+/* =====================================================================
+   DOBBELSPEL — cadeaupot met dobbelsteen, minigames en het bomspel
+   ===================================================================== */
+const DPOOL=[['Hoeveel poten heeft een spin?',['6','8','10','12'],1],['Wat is de hoofdstad van België?',['Antwerpen','Brussel','Gent','Brugge'],1],['Welke kleur krijg je als je blauw en geel mengt?',['Groen','Paars','Oranje','Bruin'],0],['Hoeveel minuten zitten er in een uur?',['30','60','90','100'],1],['Wat is het grootste dier ter wereld?',['Olifant','Blauwe vinvis','Giraffe','Orka'],1],['Op welke dag is het Koningsdag?',['27 april','30 april','5 mei','5 december'],0],['Welke planeet staat het dichtst bij de zon?',['Venus','Mars','Mercurius','Aarde'],2],['Hoeveel spelers per team staan er op het veld bij voetbal?',['9','10','11','12'],2],['Wat is de hoofdstad van Frankrijk?',['Lyon','Marseille','Parijs','Nice'],2],['Hoeveel dagen heeft een schrikkeljaar?',['364','365','366','367'],2],['Welk instrument heeft meestal 88 toetsen?',['Gitaar','Piano','Viool','Trompet'],1],['Wat is H₂O?',['Zout','Water','Suiker','Zuurstof'],1],['Van welke provincie is Maastricht de hoofdstad?',['Noord-Brabant','Limburg','Gelderland','Zeeland'],1],['Hoeveel zijden heeft een zeshoek?',['5','6','7','8'],1],['Wie schreef "Het Achterhuis"?',['Anne Frank','Annie M.G. Schmidt','Paul Biegel','Thea Beckman'],0],['Wat is de grootste oceaan?',['Atlantische Oceaan','Indische Oceaan','Stille Oceaan','Noordelijke IJszee'],2],['In welk land staan de piramides van Gizeh?',['Mexico','Egypte','Peru','Griekenland'],1],['Hoeveel is 7 × 8?',['54','56','58','64'],1],['Welk metaal is vloeibaar bij kamertemperatuur?',['IJzer','Kwik','Lood','Zilver'],1],['Hoeveel provincies heeft Nederland?',['10','11','12','13'],2],['Wat is het langste bot in je lichaam?',['Dijbeen','Scheenbeen','Opperarmbeen','Sleutelbeen'],0],['Welk getal is een priemgetal?',['9','15','17','21'],2],['Wat is de hoofdstad van Spanje?',['Barcelona','Madrid','Sevilla','Valencia'],1],['Hoeveel snaren heeft een gewone gitaar?',['4','5','6','7'],2],['Welke vogel is het symbool van vrede?',['Duif','Mus','Uil','Raaf'],0],['Hoe heet het Nederlandse volkslied?',['Wilhelmus','Oranje boven','Mijn Nederland','Het lied der Lage Landen'],0],['Hoeveel uur zit er in een etmaal?',['12','24','36','48'],1],['Welke rivier stroomt door Keulen?',['Maas','Rijn','Donau','Elbe'],1],['In welk jaar kwam de euro in onze portemonnee?',['1999','2000','2002','2004'],2],['Welke kleur heeft de bovenste baan van de Nederlandse vlag?',['Rood','Wit','Blauw','Oranje'],0],['Hoeveel poten heeft een insect?',['4','6','8','10'],1],['Welk land heeft de vorm van een laars?',['Spanje','Italië','Griekenland','Portugal'],1],['Wat is de hoofdstad van Duitsland?',['München','Hamburg','Berlijn','Frankfurt'],2],['Hoeveel graden is een rechte hoek?',['45','90','180','360'],1],['Welke planeet heeft opvallende ringen?',['Mars','Saturnus','Venus','Mercurius'],1],['Waar wordt friet van gemaakt?',['Maïs','Aardappel','Rijst','Tarwe'],1],['Hoeveel seconden zitten er in een minuut?',['30','60','100','120'],1],['Welk dier noemen we de koning der dieren?',['Tijger','Leeuw','Olifant','Gorilla'],1],['In welke stad staat de Eiffeltoren?',['Londen','Rome','Parijs','Brussel'],2],['Welk seizoen komt na de winter?',['Zomer','Lente','Herfst','Geen'],1],['Hoeveel is de helft van 150?',['50','65','75','80'],2],['Wat is de hoofdstad van Nederland?',['Den Haag','Amsterdam','Rotterdam','Utrecht'],1],['Welk orgaan pompt je bloed rond?',['Longen','Lever','Hart','Nieren'],2],['Hoe heet de grootste woestijn van Afrika?',['Sahara','Gobi','Kalahari','Namib'],0]].map(([text,opts,ok])=>({text,opts,ok}));
+const DFACES=[{t:'act',x:'Pak een cadeau uit de pot'},{t:'act',x:'Pak een van je eigen cadeaus uit'},{t:'act',x:'Pak een cadeau in de pot uit'},{t:'act',x:'Ruil een cadeau met iemand'},{t:'mini',x:'Minigame!'},{t:'mini',x:'Minigame!'}];
+const diceCfg=q=>{const d=q.dice||{};return{on:!!d.on,mins:+d.mins||60,bmin:+d.bmin||120,bmax:+d.bmax||240,faces:(Array.isArray(d.faces)&&d.faces.length===6?d.faces:DFACES).map((f,i)=>({t:f.t==='mini'?'mini':'act',x:String(f.x||DFACES[i].x)})),pool:(d.pool||[]).filter(x=>x&&x.text&&Array.isArray(x.opts)),pers:(d.pers||[]).filter(x=>x&&x.text&&Array.isArray(x.opts))}};
+const MINI={duel:{n:'Duel',c:'#e4572e',d:'Kies een tegenstander. Wie het snelst goed antwoordt, pakt een cadeau van de ander.'},group:{n:'Groepsvraag',c:'#2f7fe0',d:'Iedereen speelt mee. De snelste met het goede antwoord pakt een cadeau uit de pot.'},pers:{n:'Persoonlijke vraag',c:'#2fa36b',d:'Een vraag over jezelf. Goed? Dan kies je zelf een actie.'},bomb:{n:'Het bomspel',c:'#1d1d1b',d:'Beantwoord je vraag en geef de bom door. Wie hem heeft als hij ontploft, geeft een cadeau weg.'}};
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
+const dieSVG=(v,cls='')=>`<svg class="die ${cls}" viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="20" fill="#fffaf0" stroke="#c9bd9c" stroke-width="3"/>${(PIPS[v]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="${v===1?'#c8402a':'#1d1d1b'}"/>`).join('')}</svg>`;
+const BOMB=`<svg class="bomb" viewBox="0 0 120 120"><circle cx="56" cy="70" r="40" fill="#1d1d1b"/><circle cx="42" cy="56" r="10" fill="#fff" opacity=".18"/><rect x="62" y="22" width="20" height="16" rx="3" transform="rotate(35 72 30)" fill="#444"/><path d="M80 22 Q92 8 104 14" stroke="#c9a46a" stroke-width="4" fill="none"/><g class="spark"><circle cx="105" cy="13" r="7" fill="#f4b73b"/><circle cx="105" cy="13" r="3.5" fill="#fff"/></g></svg>`;
+
+Object.assign(Host,{
+  /* ---- spelers, teams, volgorde ---- */
+  actors(){if(G.teamMode&&G.teams)return this.seat(Object.keys(G.teams)).map(i=>({i,...PP(G,i),on:G.teams[i].m.some(p=>G.players[p]?.on)}));return this.seat(Object.keys(G.players)).map(i=>({i,...G.players[i],on:!!G.players[i].on}))},
+  seat(ids){const o=(G.order||[]).filter(x=>ids.includes(x));return[...o,...ids.filter(x=>!o.includes(x))]},
+  actorOf(pid){if(G.teamMode&&G.teams){for(const[i,t]of Object.entries(G.teams))if(t.m.includes(pid))return i;return null}return pid},
+  fillTeams(){if(!G.teamMode||!G.teams)return;const ids=Object.keys(G.teams);if(!ids.length)return;for(const pid of Object.keys(G.players)){if(this.actorOf(pid))continue;const t=ids.map(i=>G.teams[i]).sort((a,b)=>a.m.length-b.m.length)[0];t.m.push(pid)}},
+  teamsModal(){const draw=()=>{const tm=G.teamMode;const ids=tm?this.seat(Object.keys(G.teams||{})):this.seat(Object.keys(G.players));
+      const box=modal(`<h2 style="font-size:28px;margin-bottom:6px">Teams en zitvolgorde</h2><p class="mute" style="margin-top:0">De volgorde is de zitvolgorde: zo gaat de bom rond en zo wordt er om de beurt gegooid.</p>
+      <div style="display:flex;gap:8px;margin:10px 0 16px;flex-wrap:wrap"><button class="btn sm ${tm?'ghost':'gold'}" data-a="solo">Losse spelers</button><button class="btn sm ${tm?'gold':'ghost'}" data-a="teams">Teams</button>${tm?`<span style="flex:1"></span><label class="okpick">Aantal teams <select id="tmN" style="width:auto;min-height:36px;padding:4px 8px">${[2,3,4,5,6].map(n=>`<option ${n===Object.keys(G.teams).length?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn sm" data-a="shuffle">Verdeel willekeurig</button>`:''}</div>
+      <div class="tlist">${ids.map((id,k)=>{if(tm){const t=G.teams[id];return`<div class="tcard"><div class="trow"><span class="slab" style="color:var(--gold)">${k+1}</span><input data-tn="${id}" value="${esc(t.n)}" style="min-height:38px;padding:6px 10px"><button class="btn sm ghost" data-up="${id}" aria-label="Omhoog">↑</button><button class="btn sm ghost" data-dn="${id}" aria-label="Omlaag">↓</button></div><div class="tmem">${t.m.map(p=>G.players[p]?`<button class="pc" style="background:${colOf(G.players[p].c)};border:0;cursor:pointer" data-mv="${p}">${ANM[G.players[p].c]?.e||''} ${esc(G.players[p].n)}</button>`:'').join('')||'<span class="mute">nog leeg</span>'}</div></div>`}
+        const p=G.players[id];return`<div class="tcard"><div class="trow"><span class="slab" style="color:var(--gold)">${k+1}</span>${av(p.n,p.c)}<b style="flex:1">${esc(p.n)}</b><button class="btn sm ghost" data-up="${id}" aria-label="Omhoog">↑</button><button class="btn sm ghost" data-dn="${id}" aria-label="Omlaag">↓</button></div></div>`}).join('')||'<p class="mute">Nog geen spelers.</p>'}</div>
+      ${tm?`<p class="mute" style="font-size:14px">Tik op een naam om hem naar het volgende team te verplaatsen. Wie later binnenkomt, gaat vanzelf naar het kleinste team.</p>`:''}
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn gold" data-a="ok">Klaar</button></div>`);
+      box.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
+        if(a==='solo'){G.teamMode=false;G.order=[];draw()}
+        if(a==='teams'){G.teamMode=true;if(!G.teams||!Object.keys(G.teams).length)this.makeTeams(Math.max(2,Math.min(6,Math.round(Object.keys(G.players).length/2)||3)));G.order=[];this.fillTeams();draw()}
+        if(a==='shuffle'){const ids=Object.keys(G.teams);ids.forEach(i=>G.teams[i].m=[]);shuffle(Object.keys(G.players)).forEach((p,k)=>G.teams[ids[k%ids.length]].m.push(p));draw()}
+        if(a==='ok'){closeModal();this.changed()}
+        const mv=t.dataset.mv;if(mv){const ids=this.seat(Object.keys(G.teams)),cur=this.actorOf(mv),k=ids.indexOf(cur);G.teams[cur].m=G.teams[cur].m.filter(x=>x!==mv);G.teams[ids[(k+1)%ids.length]].m.push(mv);draw()}
+        const up=t.dataset.up||t.dataset.dn;if(up){const ids=tm?this.seat(Object.keys(G.teams)):this.seat(Object.keys(G.players)),k=ids.indexOf(up),j=k+(t.dataset.up?-1:1);if(j>=0&&j<ids.length){[ids[k],ids[j]]=[ids[j],ids[k]];G.order=ids;draw()}}};
+      box.oninput=e=>{const id=e.target.dataset.tn;if(id&&G.teams[id]){G.teams[id].n=e.target.value.slice(0,24)||'Team';this.publish()}};
+      const n=$('#tmN',box);if(n)n.onchange=()=>{this.makeTeams(+n.value);this.fillTeams();draw()};
+      const tm2=G.teamMode;void tm2};
+    draw()},
+  makeTeams(n){const old=G.teams||{},names=['De Bitterballen','De Kaaskoppen','De Stroopwafels','De Oliebollen','De Frikandellen','De Pepernoten'];const nt={};const members=Object.values(old).flatMap(t=>t.m);
+    for(let k=0;k<n;k++){const id='t'+(k+1);nt[id]={n:old[id]?.n||names[k],c:PCOL[k%PCOL.length],m:[]}}const ids=Object.keys(nt);members.forEach((p,k)=>nt[ids[k%n]].m.push(p));G.teams=nt;G.order=[]},
+  diceModal(){const d=G.dice||{},cfg=diceCfg(G.quiz);const on=d.on??cfg.on;
+    const box=modal(`<h2 style="font-size:28px;margin-bottom:6px">Dobbelspel</h2><p class="mute" style="margin-top:0">Na elke vraag kies je wie er mag gooien. Bij 5 of 6 draait het minigame-rad. Als de geheime speltijd om is, stopt alles.</p>
+      <label class="okpick" style="font-size:17px;margin:8px 0 6px"><input type="checkbox" id="dOn" ${on?'checked':''}> Dobbelspel aan</label>
+      <label class="f">Geheime speltijd in minuten (wordt niet getoond)</label><input id="dMin" type="password" inputmode="numeric" autocomplete="off" value="${esc(d.mins||cfg.mins)}">
+      <div class="grid2"><div><label class="f">Bomspel: kortste tijd (seconden)</label><input id="dB1" type="number" min="20" value="${esc(d.bmin||cfg.bmin)}"></div><div><label class="f">Bomspel: langste tijd (seconden)</label><input id="dB2" type="number" min="20" value="${esc(d.bmax||cfg.bmax)}"></div></div>
+      <p class="mute" style="font-size:14px">De dobbelsteenacties en vragen stel je in de quizmaker in (Dobbelspel-instellingen). ${cfg.pool.length?cfg.pool.length+' eigen snelle vragen':'Er worden ingebouwde snelle vragen gebruikt'}, ${cfg.pers.length} persoonlijke vragen.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn gold" id="dOk">Opslaan</button></div>`);
+    $('#dOk',box).onclick=()=>{const mins=clamp(parseFloat($('#dMin',box).value)||60,1,600),b1=clamp(+$('#dB1',box).value||120,20,900),b2=clamp(+$('#dB2',box).value||240,20,900);G.dice={...(G.dice||{}),on:$('#dOn',box).checked,mins,bmin:Math.min(b1,b2),bmax:Math.max(b1,b2)};if(G.dice.on&&G.phase!=='lobby'&&!G.dice.end)G.dice.end=Date.now()+mins*60000;closeModal();this.changed();this.render()}},
+  diceOn(){return!!(G.dice&&G.dice.on)},
+  /* ---- beheerpaneel ---- */
+  panel(){const ph=G.phase,d=G.dice||{};const box=modal(`<h2 style="font-size:26px;margin-bottom:12px">Beheer</h2>
+      <div class="pgrid"><button class="btn ${G.paused?'gold':''}" data-a="pause">${G.paused?'Hervat':'Pauzeer alles'}</button>
+      ${this.diceOn()&&d.end?`<button class="btn" data-a="g+">Speltijd +5 min</button><button class="btn" data-a="g-">Speltijd −5 min</button><button class="btn ghost" data-a="peek">Houd ingedrukt: resterende speltijd</button>`:''}
+      ${(ph==='question'||ph==='vote')&&G.deadline?`<button class="btn" data-a="q+">Vraag +15 s</button>`:''}
+      ${ph==='bomb'?`<button class="btn" data-a="b+">Bom +30 s</button><button class="btn" data-a="b-">Bom −30 s</button><button class="btn ghost" data-a="bx">Bomspel overslaan</button>`:''}
+      ${ph==='dice'&&G.dice.cur&&G.dice.cur.st==='wait'?`<button class="btn" data-a="roll">Gooi voor ${esc(G.players[G.dice.cur.pid]?.n||'speler')}</button><button class="btn ghost" data-a="skip">Sla deze gooier over</button>`:''}
+      ${['wheel','duelpick','mini','pickact'].includes(ph)?`<button class="btn ghost" data-a="mx">Minigame overslaan</button>`:''}
+      <button class="btn" data-a="teams">Teams en zitvolgorde</button><button class="btn" data-a="dice">Dobbelspel-instellingen</button>
+      ${this.diceOn()?`<button class="btn ghost" data-a="over" style="color:var(--bad)">Speltijd nu laten aflopen</button>`:''}</div><p class="mute" id="peekOut" style="min-height:24px;margin:12px 0 0"></p>`);
+    const peek=$('[data-a=peek]',box);if(peek){const on=e=>{e.preventDefault();const l=Math.max(0,(G.paused?G.pauseAt:Date.now())-0);const left=Math.max(0,G.dice.end-(G.paused?G.pauseAt:Date.now()));$('#peekOut').textContent=`Nog ${Math.floor(left/60000)} min ${Math.floor(left/1000)%60} s`;void l},off=()=>{$('#peekOut').textContent=''};peek.addEventListener('pointerdown',on);peek.addEventListener('pointerup',off);peek.addEventListener('pointerleave',off)}
+    box.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||a==='peek')return;const now=Date.now();
+      if(a==='pause'){G.paused?this.resume():this.pause()}
+      if(a==='g+')G.dice.end+=300000;if(a==='g-')G.dice.end=Math.max(now+5000,G.dice.end-300000);
+      if(a==='q+')G.deadline+=15000;if(a==='b+')G.bomb.end+=30000;if(a==='b-')G.bomb.end=Math.max(now+3000,G.bomb.end-30000);
+      if(a==='bx'){this.stopLoops();G.mini={kind:'bomb',done:1,txt:'Het bomspel is overgeslagen.'};this.setPhase('minires')}
+      if(a==='roll'&&G.dice.cur)this.roll();if(a==='skip')this.nextRoller();if(a==='mx'){G.mini={kind:G.mini?.kind,done:1,txt:'Minigame overgeslagen.'};this.setPhase('minires')}
+      if(a==='teams'){this.teamsModal();return}if(a==='dice'){this.diceModal();return}if(a==='over'){closeModal();this.gameOver();return}
+      closeModal();this.publish();this.render()}},
+  pause(){if(G.paused)return;G.paused=true;G.pauseAt=Date.now();Sfx.music(false);this.stopLoops();this.publish();this.render()},
+  resume(){if(!G.paused)return;const d=Date.now()-G.pauseAt;G.paused=false;if(G.deadline)G.deadline+=d;if(G.dice&&G.dice.end)G.dice.end+=d;if(G.bomb){G.bomb.end+=d;if(G.bomb.pen)G.bomb.pen+=d}if(G.mini&&G.mini.dl)G.mini.dl+=d;
+    if(G.phase==='question'||G.phase==='vote')Sfx.music(true);if(G.phase==='bomb')this.bombLoop(true);this.publish();this.render()},
+  stopLoops(){this.bombLoop(false)},
+  bombLoop(on){clearInterval(this.bt);this.bt=null;if(!on)return;let k=0;this.bt=setInterval(()=>{if(!Sfx.on)return;Sfx.init();if(!Sfx.ctx||Sfx.ctx.state!=='running')return;Sfx.tone(k++%2?820:620,Sfx.ctx.currentTime+.01,.06,'square',.07)},500)},
+  gameOver(){if(G.phase==='gameover')return;this.stopLoops();G.dice.end=0;G.prevPhase=G.phase;this.setPhase('gameover')},
+  /* ---- gooien ---- */
+  rollStart(mode){const res=G.hist[G.qi]||{},on=this.actors().filter(a=>a.on);let acts=[];
+    if(mode==='ok')acts=on.filter(a=>res[a.i]?.ok).map(a=>a.i);
+    if(mode==='fast'){const ok=Object.entries(G.ans).filter(([i])=>res[i]?.ok);if(ok.length)acts=[ok.sort((a,b)=>a[1].t-b[1].t)[0][0]];else{const best=Object.entries(res).sort((a,b)=>b[1].p-a[1].p)[0];if(best&&best[1].p>0)acts=[best[0]]}}
+    if(mode==='all')acts=on.map(a=>a.i);
+    if(mode==='rnd'&&on.length)acts=[on[Math.random()*on.length|0].i];
+    const rollers=acts.flatMap(a=>G.teamMode&&G.teams?.[a]?G.teams[a].m.filter(p=>G.players[p]?.on):[a]);
+    if(!rollers.length){toast(mode==='ok'?'Niemand had het goed, dus niemand gooit':'Niemand mag gooien');return}
+    G.dice.q=rollers;G.dice.i=0;G.dice.mode=mode;this.diceTurn()},
+  diceTurn(){G.dice.cur={pid:G.dice.q[G.dice.i],v:0,st:'wait'};G.mini=null;G.bomb=null;this.setPhase('dice')},
+  roll(){const c=G.dice.cur;if(!c||c.st!=='wait')return;c.v=1+(Math.random()*6|0);c.st='rolling';Sfx.play('roll');this.publish();this.render();
+    setTimeout(()=>{if(G.phase!=='dice'||G.dice.cur!==c)return;c.st='done';const f=diceCfg(G.quiz).faces[c.v-1];c.f=f;Sfx.play(f.t==='mini'?'start':'answer');this.publish();this.render();if(f.t==='mini')setTimeout(()=>{if(G.phase==='dice'&&G.dice.cur===c)this.wheel()},1800)},1500)},
+  nextRoller(){G.dice.i++;if(G.dice.i<G.dice.q.length)return this.diceTurn();G.dice.cur=null;G.dice.done=true;this.setPhase('dicedone')},
+  /* ---- minigames ---- */
+  wheel(){const can=['duel','group','pers'];const on=this.actors().filter(a=>a.on);if(!G.dice.used?.bomb&&on.length>=2)can.push('bomb');const opts=on.length>=2?can:['pers','group'];const pick=opts[Math.random()*opts.length|0];G.mini={kind:pick,wheel:opts,roller:G.dice.cur.pid};this.setPhase('wheel');Sfx.play('spin');
+    setTimeout(()=>{if(G.phase!=='wheel'||G.paused)return;this.startMini()},4600)},
+  startMini(){const k=G.mini.kind,ra=this.actorOf(G.mini.roller);if(k==='bomb')return this.startBomb();
+    if(k==='duel'){G.mini.parts=[ra];return this.setPhase('duelpick')}
+    if(k==='group'){G.mini.parts=this.actors().filter(a=>a.on).map(a=>a.i);G.mini.q=this.poolQ();return this.miniGo()}
+    if(k==='pers'){const nm=(G.players[G.mini.roller]?.n||'').toLowerCase();const own=diceCfg(G.quiz).pers.filter(p=>String(p.voor||'').trim().toLowerCase()===nm||(nm&&String(p.voor||'').trim().toLowerCase()===nm.replace(/ \d+$/,'')));G.persUsed=G.persUsed||[];const fresh=own.filter(p=>!G.persUsed.includes(p.text));const q=(fresh.length?fresh:own)[0];
+      if(q){G.persUsed.push(q.text);G.mini.q={text:q.text,opts:q.opts.slice(0,4),ok:+q.ok||0};G.mini.own=1}else{G.mini.q=this.poolQ();G.mini.own=0}G.mini.parts=[ra];return this.miniGo()}},
+  miniGo(){G.mini.ans={};G.mini.wrong=[];G.mini.win=null;G.mini.dl=Date.now()+(G.mini.kind==='group'?25000:20000);this.setPhase('mini')},
+  poolQ(){const pool=diceCfg(G.quiz).pool,src=pool.length?pool:DPOOL;G.pu=G.pu||[];let free=src.map((_,i)=>i).filter(i=>!G.pu.includes((pool.length?'p':'d')+i));if(!free.length){G.pu=G.pu.filter(x=>!x.startsWith(pool.length?'p':'d'));free=src.map((_,i)=>i)}const i=free[Math.random()*free.length|0];G.pu.push((pool.length?'p':'d')+i);const q=src[i];return{text:q.text,opts:q.opts.slice(0,4),ok:+q.ok||0}},
+  miniAnswer(pid,v){const m=G.mini,aid=this.actorOf(pid);if(!m||m.done||!Number.isInteger(v)||v<0||v>3)return;if(!m.parts.includes(aid)||aid in m.ans)return;if(m.kind==='pers'&&pid!==m.roller)return;
+    m.ans[aid]={v,t:Date.now()-G.t0,by:pid};if(v===m.q.ok){m.win=aid;Sfx.play('answer');return this.miniEnd()}m.wrong.push(aid);Sfx.play('wrong');if(m.parts.every(p=>p in m.ans))return this.miniEnd();this.changed()},
+  miniEnd(){const m=G.mini;if(!m||m.done)return;m.done=1;const N=i=>PP(G,i).n||'?',rn=G.players[m.roller]?.n||'?',ra=this.actorOf(m.roller),ok=m.q.opts[m.q.ok];
+    if(m.kind==='duel'){const opp=m.parts.find(p=>p!==ra);m.txt=m.win?`${N(m.win)} wint het duel! Pak een cadeau van ${N(m.win===ra?opp:ra)}.`:`Niemand had het goed (het was: ${ok}). Er gebeurt niets.`}
+    if(m.kind==='group')m.txt=m.win?`${N(m.win)} was het snelst! Pak een cadeau uit de pot.`:`Niemand had het goed (het was: ${ok}).`;
+    if(m.kind==='pers'){if(m.win){m.acts=diceCfg(G.quiz).faces.filter(f=>f.t==='act').map(f=>f.x);return this.setPhase('pickact')}m.txt=`Helaas ${rn}, het was: ${ok}. Deze keer geen actie.`}
+    this.setPhase('minires')},
+  pickAct(pid,v){const m=G.mini;if(!m||pid!==m.roller||!Number.isInteger(v)||!m.acts[v])return;m.txt=`${G.players[m.roller]?.n||'?'} had het goed en kiest: ${m.acts[v]}`;m.chosen=m.acts[v];this.setPhase('minires')},
+  pickOpp(pid,v){const m=G.mini;if(!m||m.kind!=='duel')return;const ra=this.actorOf(m.roller);if(pid!=='host'&&this.actorOf(pid)!==ra)return;if(v===ra||!this.actors().some(a=>a.i===v))return;m.parts=[ra,v];m.q=this.poolQ();this.miniGo()},
+  /* ---- bomspel ---- */
+  startBomb(){G.dice.used={...(G.dice.used||{}),bomb:1};const order=this.actors().filter(a=>a.on).map(a=>a.i),ra=this.actorOf(G.mini.roller);const secs=G.dice.bmin+Math.random()*(G.dice.bmax-G.dice.bmin);
+    G.bomb={order,h:order.includes(ra)?ra:order[0],end:Date.now()+secs*1000,q:this.poolQ(),pen:0,last:null,n:0};this.setPhase('bomb');this.bombLoop(true)},
+  bombAnswer(pid,v){const b=G.bomb;if(!b||G.phase!=='bomb'||!Number.isInteger(v)||v<0||v>3)return;if(this.actorOf(pid)!==b.h||(b.pen&&Date.now()<b.pen))return;
+    if(v===b.q.ok){b.last={a:b.h,v,ok:1,q:b.q.text};const k=b.order.indexOf(b.h);b.h=b.order[(k+1)%b.order.length];b.q=this.poolQ();b.n++;Sfx.play('answer');this.newKey()}
+    else{b.last={a:b.h,v,ok:0,q:b.q.text,opts:b.q.opts,ok2:b.q.ok};b.pen=Date.now()+3000;Sfx.play('wrong');this.publish();this.render()}},
+  newKey(){G.key=G.qi+':'+G.phase+':'+uid();this.publish();this.render()},
+  boom(){const b=G.bomb;this.stopLoops();b.lost=b.h;Sfx.play('boom');G.mini={kind:'bomb',done:1,txt:`${PP(G,b.h).n} had de bom! Geef een cadeau naar keuze weg.`};this.setPhase('boom')},
+  diceTick(now){if(!G.dice||G.paused)return;
+    if(G.dice.on&&G.dice.end&&now>=G.dice.end&&!['lobby','gameover','end'].includes(G.phase))return this.gameOver();
+    if(G.phase==='bomb'&&G.bomb){if(G.bomb.pen&&now>=G.bomb.pen){G.bomb.pen=0;G.bomb.q=this.poolQ();this.newKey()}if(now>=G.bomb.end)return this.boom()}
+    if(G.phase==='mini'&&G.mini&&!G.mini.done){const left=Math.max(0,G.mini.dl-now);const el=$('#mTimer');if(el)el.textContent=Math.ceil(left/1000);if(left<=0)this.miniEnd()}},
+  /* ---- tekenen van de schermen ---- */
+  renderDice(M,B){const ph=G.phase,d=G.dice,N=i=>PP(G,i).n||'?';let btns='';
+    const strip=()=>`<div class="rstrip">${(d.q||[]).map((p,k)=>`<span class="chip ${k<d.i?'off':''}" style="${k===d.i&&ph==='dice'?'box-shadow:0 0 0 3px var(--gold)':''}">${av(G.players[p]?.n,G.players[p]?.c)}${esc(G.players[p]?.n||'?')}</span>`).join('')}</div>`;
+    if(ph==='dice'){const c=d.cur,p=G.players[c.pid]||{};const tn=G.teamMode?` <span class="mute">(${esc(N(this.actorOf(c.pid)))})</span>`:'';
+      M.innerHTML=`<div class="dstage"><div class="dleft">${c.st==='wait'?dieSVG(6,'idle'):c.st==='rolling'?dieSVG(1+(Math.random()*6|0),'roll'):dieSVG(c.v,'land')}</div><div><p class="h-sub" style="margin:0">${c.st==='wait'?'Aan de beurt om te gooien':'Er is gegooid'}</p><h2 class="h-q">${av(p.n,p.c,64)} ${esc(p.n||'?')}${tn}</h2>${c.st==='wait'?'<p class="h-sub">Tik op je telefoon op Gooi!</p>':c.st==='done'?`<div class="dact ${c.f.t}"><span class="slab">${c.v}</span>${esc(c.f.x)}</div>`:'<p class="h-sub">Rollen…</p>'}</div></div>${strip()}`;
+      if(c.st==='rolling'){clearInterval(this.ri);this.ri=setInterval(()=>{const die=$('.dleft .die');if(!die||G.phase!=='dice'||!G.dice.cur||G.dice.cur.st!=='rolling'){clearInterval(this.ri);return}die.outerHTML=dieSVG(1+(Math.random()*6|0),'roll')},110)}
+      if(c.st==='done'&&c.f.t!=='mini')btns=`<button class="btn gold" id="hDn">${d.i<d.q.length-1?'Volgende gooier':'Klaar met gooien'} →</button>`}
+    else if(ph==='dicedone'){M.innerHTML=`<h2 class="h-q">Iedereen heeft gegooid</h2>${strip()}`;btns=this.afterBtns()}
+    else if(ph==='wheel'){const o=G.mini.wheel,seg=360/o.length,idx=o.indexOf(G.mini.kind),rot=360*5+360-(idx+.5)*seg;
+      M.innerHTML=`<div class="dstage"><div class="wheelbox"><svg viewBox="-110 -110 220 220" class="wheel" id="hWheel">${o.map((k,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,la=seg>180?1:0,mid=((i+.5)*seg-90)*Math.PI/180;return`<path d="M0 0L${100*Math.cos(a0)} ${100*Math.sin(a0)}A100 100 0 ${la} 1 ${100*Math.cos(a1)} ${100*Math.sin(a1)}Z" fill="${MINI[k].c}" stroke="#fffaf0" stroke-width="2"/><text x="${62*Math.cos(mid)}" y="${62*Math.sin(mid)}" fill="#fff" font-size="${o.length>3?11:13}" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(i+.5)*seg} ${62*Math.cos(mid)} ${62*Math.sin(mid)})" font-family="Figtree,sans-serif">${MINI[k].n}</text>`}).join('')}<circle r="14" fill="#fffaf0"/></svg><svg class="pointer" viewBox="0 0 40 40"><path d="M20 38 6 6h28z" fill="#f4b73b" stroke="#2a1d00" stroke-width="2"/></svg></div><div><p class="h-sub" style="margin:0">${dieSVG(G.dice.cur.v,'mini-die')} Minigame!</p><h2 class="h-q">Het rad draait…</h2><p class="h-sub" id="wRes" style="opacity:0;transition:opacity .4s"><b style="color:var(--gold)">${MINI[G.mini.kind].n}</b><br>${MINI[G.mini.kind].d}</p></div></div>`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('#hWheel');if(w)w.style.transform=`rotate(${rot}deg)`}));setTimeout(()=>{const r=$('#wRes');if(r)r.style.opacity=1},3700)}
+    else if(ph==='duelpick'){const ra=this.actorOf(G.mini.roller),opp=this.actors().filter(a=>a.on&&a.i!==ra);M.innerHTML=`<p class="h-sub" style="margin:0">Duel</p><h2 class="h-q">${esc(N(ra))} kiest een tegenstander…</h2><div class="subj" id="hOpp">${opp.map(a=>`<button class="chip" data-o="${esc(a.i)}" style="border:0;cursor:pointer;color:inherit">${av(a.n,a.c)}${esc(a.n)}</button>`).join('')}</div><p class="mute">Of klik hier zelf een tegenstander aan.</p>`;
+      $('#hOpp').onclick=e=>{const b=e.target.closest('[data-o]');if(b)this.pickOpp('host',b.dataset.o)}}
+    else if(ph==='mini'||ph==='pickact'||ph==='minires'&&G.mini.q){const m=G.mini,done=ph!=='mini';const who=m.parts.map(i=>{const st=i===m.win?'win':m.wrong.includes(i)?'bad':i in m.ans?'got':'';return`<span class="chip ${st}">${av(N(i),PP(G,i).c)}${esc(N(i))}${st==='bad'?' ✗':st==='win'?' ✓':''}</span>`}).join('');
+      M.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><span class="tag" style="background:${MINI[m.kind].c};font-size:clamp(14px,1.3vw,20px)">${MINI[m.kind].n}</span>${ph==='mini'?`<span class="slab" id="mTimer" style="font-size:clamp(22px,2.4vw,36px);color:var(--gold)"></span>`:''}${m.kind==='pers'?`<span class="h-sub">voor ${esc(G.players[m.roller]?.n||'?')}${m.own?'':' (geen eigen vraag, dus een gewone)'}</span>`:''}</div><h2 class="h-q">${esc(m.q.text)}</h2><div class="opts">${m.q.opts.map((o,i)=>o?`<div class="opt ${done?(i===m.q.ok?'win':'dim'):''}" style="background:${OCOL[i]}">${SHAPES[i]}<span>${esc(o)}</span></div>`:'').join('')}</div><div class="rstrip">${who}</div>${ph==='minires'?`<div class="dact act" style="margin-top:6px">${esc(m.txt)}</div>`:ph==='pickact'?`<p class="h-sub">Goed! ${esc(G.players[m.roller]?.n||'')} kiest nu een actie op de telefoon…</p>`:''}`;
+      if(ph==='minires')btns=`<button class="btn gold" id="hDn">Verder →</button>`}
+    else if(ph==='minires'||ph==='boom'){const b=G.bomb;M.innerHTML=ph==='boom'?`<div class="boom"><div class="flash"></div><div class="slab bang">BOEM!</div><h2 class="h-q" style="text-align:center;max-width:none">${esc(G.mini.txt)}</h2><div class="rstrip" style="justify-content:center">${b.order.map(i=>`<span class="chip ${i===b.lost?'bad':''}">${av(N(i),PP(G,i).c)}${esc(N(i))}</span>`).join('')}</div></div>`:`<h2 class="h-q">${esc(G.mini.txt||'')}</h2>`;btns=`<button class="btn gold" id="hDn">Verder →</button>`}
+    else if(ph==='bomb'){const b=G.bomb,pen=b.pen&&Date.now()<b.pen;M.innerHTML=`<div class="bstage"><div class="bleft">${BOMB}<p class="h-sub" style="margin:6px 0 0;text-align:center">De bom is bij</p><div class="bholder">${av(N(b.h),PP(G,b.h).c,56)}<span>${esc(N(b.h))}</span></div></div><div style="min-width:0"><div class="border">${b.order.map(i=>`<span class="chip ${i===b.h?'hold':''}">${av(N(i),PP(G,i).c)}${esc(N(i))}</span>`).join('<span class="arr">→</span>')}</div>
+      ${b.last&&b.last.ok&&!pen?`<p class="h-sub" style="margin:8px 0 0;color:var(--ok)">✓ ${esc(N(b.last.a))} had het goed, bom doorgegeven!</p>`:''}<h2 class="h-q" style="font-size:clamp(24px,3vw,52px);margin-top:10px">${esc(pen?b.last.q:b.q.text)}</h2><div class="opts">${(pen?b.last.opts:b.q.opts).map((o,i)=>`<div class="opt ${pen?(i===b.last.v?'wrongpick':i===b.last.ok2?'win':'dim'):''}" style="background:${OCOL[i]}">${SHAPES[i]}<span>${esc(o)}</span></div>`).join('')}</div>${pen?'<p class="h-sub" style="color:var(--bad)">Fout! 3 strafseconden…</p>':''}</div></div>`;
+      if(pen)setTimeout(()=>{if(G.phase==='bomb')this.render()},Math.max(50,b.pen-Date.now()+30))}
+    else if(ph==='gameover'){M.innerHTML=`<div class="boom"><div class="flash"></div><div class="slab bang" style="font-size:clamp(60px,10vw,170px)">TIJD IS OM!</div><h2 class="h-q" style="text-align:center;max-width:none">Het spel is voorbij. Iedereen houdt de cadeaus die hij nu heeft.</h2></div>`;btns=`<button class="btn gold" id="hEnd">Toon de eindstand van de quiz →</button>`}
+    if(G.paused)M.insertAdjacentHTML('beforeend','<div class="pausebar">PAUZE</div>');
+    B.innerHTML=`<span class="sp"></span>${btns}`;const dn=$('#hDn');if(dn)dn.onclick=()=>{if(ph==='dice')this.nextRoller();else this.nextRoller()};
+    const en=$('#hEnd');if(en)en.onclick=()=>this.setPhase('end');this.wireAfter()},
+  afterBtns(){const last=G.qi>=G.quiz.qs.length-1;if(this.diceOn()&&last)return`<button class="btn ghost" data-r="all">Nog een rondje dobbelen</button><button class="btn gold" id="hNext">Naar de eindstand →</button>`;return`<button class="btn ghost" id="hSc">Tussenstand</button><button class="btn gold" id="hNext">${last?'Naar de eindstand':'Volgende vraag'} →</button>`},
+  rollBtns(){return`<span class="rlab">Dobbelen:</span><button class="btn sm" data-r="ok">Wie goed had</button><button class="btn sm" data-r="fast">Snelste</button><button class="btn sm" data-r="all">Iedereen</button><button class="btn sm" data-r="rnd">Willekeurig</button>`},
+  wireAfter(){const B=$('#hBot');B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>this.rollStart(b.dataset.r));const nx=$('#hNext',B);if(nx&&!nx.onclick)nx.onclick=()=>this.afterDice();const sc=$('#hSc',B);if(sc&&!sc.onclick)sc.onclick=()=>this.setPhase('scores')},
+  afterDice(){const last=G.qi>=G.quiz.qs.length-1;if(last)return this.setPhase('end');this.ask2(G.qi+1)}});
+
+/* telefoon: dobbelspel-schermen */
+Object.assign(Play,{
+  myActor(S){S=S||PS;if(S&&S.tm){const t=S.tm.find(t=>t.m.includes(me.pid));return t?t.i:null}return me.pid},
+  renderDice(S,el){const D=S.dx||{},my=this.myActor(S),ph=S.ph,send=v=>this.send(v),A=i=>(S.tm?S.tm.find(t=>t.i===i):S.pl.find(p=>p.i===i))||{};
+    const msg=(h,p='')=>{el.innerHTML=`<div class="big-msg">${h}${p}</div>`};
+    if(ph==='dice'){const c=D.cur||{};if(c.pid===me.pid&&c.st==='wait'){el.innerHTML=`<div class="big-msg"><h2>Jij mag gooien!</h2><button class="rollbtn" id="pRoll">${dieSVG(5)}<span>Gooi!</span></button></div>`;$('#pRoll').onclick=()=>{try{navigator.vibrate&&navigator.vibrate([30,30,30,30,60])}catch(e){}send('roll')};return true}
+      const p=S.pl.find(x=>x.i===c.pid)||{};if(c.st==='done')msg(`${dieSVG(c.v)}<h2 style="margin-top:10px">${esc(p.n||'?')} gooide ${c.v}</h2>`,`<p style="font-size:20px;font-weight:800">${esc(c.x||'')}</p>`);else msg(`<h2>${esc(p.n||'?')} ${c.st==='rolling'?'gooit…':'mag gooien'}</h2>`,'<p class="mute">Kijk naar het grote scherm.</p>');return true}
+    if(ph==='dicedone'){msg('<h2>Klaar met gooien</h2>','<p class="mute">Kijk naar het grote scherm.</p>');return true}
+    if(ph==='wheel'){msg('<h2>Het minigame-rad draait…</h2>','<p class="mute">Kijk naar het grote scherm.</p>');return true}
+    if(ph==='duelpick'){if(D.roller===me.pid||(S.tm&&D.ra===my)){el.innerHTML=`<h2 class="p-q">Duel! Kies je tegenstander</h2><div class="list-btn">${(D.opp||[]).map(i=>{const a=A(i);return`<button data-i="${esc(i)}">${av(a.n,a.c)}${esc(a.n)}</button>`}).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(b.dataset.i)};return true}msg('<h2>Duel!</h2>','<p class="mute">Er wordt een tegenstander gekozen…</p>');return true}
+    if(ph==='mini'){const inIt=(D.parts||[]).includes(my)&&(D.kind!=='pers'||D.roller===me.pid);const got=(D.got||[]).includes(my),bad=(D.wrong||[]).includes(my);
+      if(!inIt){msg(`<h2>${esc(D.title||'Minigame')}</h2>`,'<p class="mute">Kijk mee op het grote scherm.</p>');return true}
+      if(bad){msg('<h2>Fout!</h2>','<p class="mute">Je ligt eruit voor deze vraag.</p>');return true}if(got){msg('<h2>Antwoord binnen!</h2>');return true}
+      el.innerHTML=`<p class="mute" style="margin:0 0 4px">${esc(D.title||'')}</p><h2 class="p-q">${esc(D.q.text)}</h2>${optBtns(D.q.opts)}`;el.onclick=e=>{const b=e.target.closest('.pbtn');if(b)send(+b.dataset.i)};return true}
+    if(ph==='pickact'){if(D.roller===me.pid){el.innerHTML=`<h2 class="p-q">Goed! Kies je actie</h2><div class="list-btn">${(D.acts||[]).map((a,i)=>`<button data-i="${i}">${esc(a)}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-i]');if(b)send(+b.dataset.i)};return true}msg('<h2>Er wordt een actie gekozen…</h2>');return true}
+    if(ph==='minires'||ph==='boom'){msg(`<h2>${ph==='boom'?'BOEM!':esc(D.title||'Uitslag')}</h2>`,`<p style="font-size:20px;font-weight:800">${esc(D.txt||'')}</p>`);if(ph==='boom')try{navigator.vibrate&&navigator.vibrate(D.lost===my?[400,100,400]:120)}catch(e){};return true}
+    if(ph==='bomb'){const b=D.bomb||{};if(b.h!==my){const a=A(b.h);msg(`${BOMB}<h2>${esc(a.n||'?')} heeft de bom</h2>`,'<p class="mute">Jij bent zo aan de beurt… Kijk mee op het grote scherm.</p>');return true}
+      if(b.pen>0){msg('<h2 style="color:var(--bad)">Fout!</h2>','<p class="mute">3 strafseconden, dan krijg je een nieuwe vraag…</p>');return true}
+      el.innerHTML=`<p class="slab" style="color:var(--bad);margin:0 0 6px;font-size:20px">Jij hebt de bom!</p><h2 class="p-q">${esc(b.q.text)}</h2>${optBtns(b.q.opts)}`;el.onclick=e=>{const x=e.target.closest('.pbtn');if(x)send(+x.dataset.i)};try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}return true}
+    if(ph==='gameover'){msg('<h2 style="font-size:40px">Tijd is om!</h2>','<p style="font-size:19px;font-weight:800">Iedereen houdt de cadeaus die hij nu heeft.</p>');return true}
+    return false}});
+
+/* quizmaker: dobbelspel-instellingen */
+Object.assign(Maker,{
+  diceEd(el){const q=this.quiz;const cfg=diceCfg(q);const d=q.dice=q.dice||{};
+    const row=(list,x,i)=>`<div class="pqr" data-l="${list}" data-i="${i}">${list==='pers'?`<input data-f="voor" placeholder="Voor wie (naam)" value="${esc(x.voor||'')}" style="margin-bottom:6px">`:''}<input data-f="text" placeholder="Vraag" value="${esc(x.text||'')}"><div class="pqo">${[0,1,2,3].map(j=>`<input data-f="o${j}" placeholder="${LET[j]}" value="${esc(x.opts?.[j]||'')}" style="${(+x.ok||0)===j?'border-color:var(--ok)':''}">`).join('')}</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label class="okpick">Goed: <select data-f="ok" style="width:auto;min-height:34px;padding:2px 8px">${[0,1,2,3].map(j=>`<option value="${j}" ${(+x.ok||0)===j?'selected':''}>${LET[j]}</option>`).join('')}</select></label><span style="flex:1"></span><button class="btn sm ghost" data-del="1">Verwijder</button></div></div>`;
+    el.innerHTML=`<h3>Dobbelspel-instellingen</h3><p class="mute" style="margin-top:0">Voor een avond met een cadeaupot. Na elke vraag kies je wie er mag gooien; bij een minigame-worp draait een rad met duel, groepsvraag, persoonlijke vraag of het bomspel (één keer per avond).</p>
+      <label class="okpick" style="font-size:17px"><input type="checkbox" data-d="on" ${cfg.on?'checked':''}> Dobbelspel standaard aan bij deze quiz</label>
+      <div class="grid3"><div>${field('Speltijd (minuten)','dmins',cfg.mins,'number','data-d="mins" min="1"')}</div><div>${field('Bomspel kortst (seconden)','dbmin',cfg.bmin,'number','data-d="bmin" min="20"')}</div><div>${field('Bomspel langst (seconden)','dbmax',cfg.bmax,'number','data-d="bmax" min="20"')}</div></div><p class="mute" style="font-size:13px;margin:4px 0 0">De speltijd kun je in de lobby nog stiekem aanpassen.</p>
+      <label class="f">Wat betekent elke worp?</label>${cfg.faces.map((f,i)=>`<div class="optrow" style="grid-template-columns:44px 180px minmax(0,1fr)">${dieSVG(i+1,'dsm')}<select data-face="${i}" data-ff="t"><option value="act" ${f.t==='act'?'selected':''}>Actie</option><option value="mini" ${f.t==='mini'?'selected':''}>Minigame-rad</option></select><input data-face="${i}" data-ff="x" value="${esc(f.x)}" ${f.t==='mini'?'disabled':''}></div>`).join('')}
+      <h3 style="margin-top:22px;font-size:20px">Snelle vragen <span class="mute" style="font-family:Figtree;font-size:15px">voor duel, groepsvraag en bomspel</span></h3><p class="mute" style="font-size:14px;margin-top:0">${cfg.pool.length?cfg.pool.length+' vragen.':'Leeg: dan worden '+DPOOL.length+' ingebouwde makkelijke vragen gebruikt.'} Voor het bomspel heb je er snel 30 of meer nodig.</p>
+      <div id="dPool">${(d.pool||[]).map((x,i)=>row('pool',x,i)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-add="pool">＋ Snelle vraag</button><button class="btn sm" id="dAI" hidden>Laat Claude 25 snelle vragen maken</button><span class="mute" id="dAIs" style="font-size:14px"></span></div>
+      <h3 style="margin-top:22px;font-size:20px">Persoonlijke vragen</h3><p class="mute" style="font-size:14px;margin-top:0">Een makkelijke vraag over iemand zelf. Vul bij "voor wie" dezelfde naam in die die persoon op de telefoon gebruikt.</p>
+      <div id="dPers">${(d.pers||[]).map((x,i)=>row('pers',x,i)).join('')}</div><button class="btn sm" data-add="pers">＋ Persoonlijke vraag</button>`;
+    const sv=()=>this.save();
+    el.oninput=el.onchange=e=>{const t=e.target;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};
+      if(t.dataset.d){dd[t.dataset.d]=t.type==='checkbox'?t.checked:+t.value;sv();return}
+      if(t.dataset.face!=null){dd.faces=dd.faces&&dd.faces.length===6?dd.faces:JSON.parse(JSON.stringify(DFACES));const f=dd.faces[+t.dataset.face];f[t.dataset.ff]=t.value;if(t.dataset.ff==='t'){if(t.value==='mini')f.x='Minigame!';else if(f.x==='Minigame!')f.x='';sv();return this.diceEd(el)}sv();return}
+      const r=t.closest('.pqr');if(r&&t.dataset.f){const L=dd[r.dataset.l]=dd[r.dataset.l]||[],x=L[+r.dataset.i];const f=t.dataset.f;if(f==='text'||f==='voor')x[f]=t.value;else if(f==='ok'){x.ok=+t.value;$$('[data-f^=o]',r).forEach((inp,j)=>inp.style.borderColor=j===x.ok?'var(--ok)':'')}else{x.opts=x.opts||['','','',''];x.opts[+f.slice(1)]=t.value}sv()}};
+    el.onclick=e=>{const t=e.target;const add=t.dataset.add;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};if(add){(dd[add]=dd[add]||[]).push({text:'',opts:['','','',''],ok:0,...(add==='pers'?{voor:''}:{})});sv();this.diceEd(el);return}
+      if(t.dataset.del){const r=t.closest('.pqr');dd[r.dataset.l].splice(+r.dataset.i,1);sv();this.diceEd(el)}};
+    use('sample').then(sm=>{const b=$('#dAI',el);if(!sm||!b)return;b.hidden=false;b.onclick=async()=>{b.disabled=true;$('#dAIs').textContent='Claude bedenkt vragen…';
+      try{const arr=await sm.json(`Maak 25 korte, makkelijke meerkeuzevragen in het Nederlands voor een gezellig familiespel (ook geschikt voor kinderen en opa en oma). Elke vraag moet in een paar seconden te beantwoorden zijn. Antwoord met alleen een JSON-array: [{"text":"vraag","opts":["A","B","C","D"],"ok":0}] waarbij ok de index (0-3) van het goede antwoord is; wissel de plek af. Alleen vragen waarvan het antwoord zeker klopt.${this.quiz.title?' Thema mag losjes aansluiten bij: '+this.quiz.title:''}`,{cache:false});
+        const qs=(Array.isArray(arr)?arr:[]).filter(x=>x&&x.text&&Array.isArray(x.opts)&&x.opts.length>=2).map(x=>({text:String(x.text).slice(0,200),opts:[0,1,2,3].map(j=>String(x.opts[j]??'')),ok:clamp(+x.ok||0,0,3)}));if(!qs.length)throw 0;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};(dd.pool=dd.pool||[]).push(...qs);sv();this.diceEd(el);toast(qs.length+' snelle vragen toegevoegd')}
+      catch(err){b.disabled=false;$('#dAIs').textContent='Lukte niet, probeer nog eens.'}}})}});
+
 
 /* ---------------- routering ---------------- */
 function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));window.scrollTo(0,0)}
