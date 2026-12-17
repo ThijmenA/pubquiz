@@ -78,6 +78,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .wchk{display:flex;flex-wrap:wrap;gap:8px 18px}.aibox{background:var(--g);border-radius:14px;padding:12px 14px;margin:10px 0 4px;box-shadow:inset 0 0 0 1px var(--line)}
 .vidlay{position:absolute;left:clamp(14px,2.2vw,36px);right:clamp(14px,2.2vw,36px);top:clamp(56px,8vh,92px);bottom:clamp(96px,15vh,128px);background:#000;border-radius:16px;overflow:hidden;z-index:4;display:grid;place-items:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}.vidlay iframe{width:100%;height:100%;border:0}.vidmsg{text-align:center;padding:20px}
 .ytbox{margin-top:12px}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.plist button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:10px;background:var(--g3);color:var(--ink);padding:8px 12px;cursor:pointer}.plist button span{font-size:13px;color:var(--mute)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .pqr{background:var(--g);border-radius:12px;padding:10px;margin-bottom:8px}.pqo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 @media(max-width:700px){.dstage,.bstage{grid-template-columns:1fr}}
@@ -352,7 +353,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='17 dec, 22:00';
+const VERSION='17 dec, 22:15';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -480,9 +481,25 @@ num:{name:'Schatvraag',blurb:'Antwoord is een getal; wie het dichtst zit wint.',
       h+=lab+`<path d="M${x(ok)} ${y0+8}l-12 22h24z" fill="#f4b73b"/><text x="${x(ok)}" y="${y0+30+fs*1.35}" text-anchor="middle" fill="#f4b73b" font-family="Alfa Slab One" font-size="${fs*1.05}">${esc(fmt(ok))}</text>`;s.innerHTML=h};draw();new ResizeObserver(draw).observe(s)}},
 map:{name:'Kaartvraag',blurb:'Prik een plek aan op een lege kaart van Nederland, Europa of de wereld.',
   def:()=>({text:'Waar ligt ...?',region:'nl',label:'',lat:null,lon:null,time:30}),
-  edit:q=>`<div class="grid2"><div><label class="f">Kaart</label><select data-k="region">${Object.entries(REG).map(([k,r])=>`<option value="${k}" ${q.region===k?'selected':''}>${r.name}</option>`).join('')}</select></div><div><label class="f">Snel kiezen</label><select id="edPlace"><option value="">Kies een plaats…</option>${placesFor(q.region).map(([n,la,lo])=>`<option value="${la},${lo}">${esc(n)}</option>`).join('')}</select></div></div>${field('Naam van de plek (voor het antwoord)','label',q.label)}<label class="f">Klik op de kaart waar het goede antwoord ligt</label><div id="edMap"></div><p class="mute" style="font-size:14px" id="edLL">${q.lat!=null?`Gekozen: ${q.lat}, ${q.lon}`:'Nog geen plek gekozen.'}</p>`,
+  edit:q=>`<label class="f">Zoek een plaats</label><div style="display:flex;gap:8px"><input id="edPs" placeholder="Bijv. Giethoorn, Reykjavik of de Eiffeltoren" autocomplete="off"><button class="btn sm gold" id="edPg">Zoek</button></div><div id="edPr" class="plist"></div>
+    <div class="grid2"><div><label class="f">Kaart</label><select data-k="region">${Object.entries(REG).map(([k,r])=>`<option value="${k}" ${q.region===k?'selected':''}>${r.name}</option>`).join('')}</select></div><div>${field('Naam van de plek (voor het antwoord)','label',q.label)}</div></div><label class="f">Of klik zelf op de kaart waar het goede antwoord ligt</label><div id="edMap"></div><p class="mute" style="font-size:14px" id="edLL">${q.lat!=null?`Gekozen: ${q.lat}, ${q.lon}`:'Nog geen plek gekozen.'}</p>`,
   after(q0,el,save,getQ){const q=q0;const mv=MapView($('#edMap',el),q.region,{onPick:ll=>{const q=getQ();q.lat=ll.lat;q.lon=ll.lon;mv.setPins([{...ll,star:1}]);$('#edLL').textContent=`Gekozen: ${ll.lat}, ${ll.lon}`;save()}});if(q.lat!=null){mv.setPins([{lat:q.lat,lon:q.lon,star:1}])}
-    $('#edPlace',el).onchange=e=>{const v=e.target.value;if(!v)return;const q=getQ();const[la,lo]=v.split(',').map(Number);q.lat=la;q.lon=lo;const nm=e.target.selectedOptions[0].textContent;if(!q.label||q.label===q._auto){q.label=nm;q._auto=nm;$('[data-k=label]',el).value=nm}if(!q.text||/^Waar ligt/.test(q.text)){q.text='Waar ligt '+nm.replace(/ \(.*\)/,'')+'?';$('[data-k=text]').value=q.text}mv.setPins([{lat:la,lon:lo,star:1}]);mv.focus(la,lo,MAPS[q.region].w/2.5);$('#edLL').textContent=`Gekozen: ${la}, ${lo}`;save()}},
+    const fits=(r,la,lo)=>{const M=MAPS[r];return la<=M.lat0&&la>=M.lat1&&lo>=M.lon0&&lo<=M.lon1};
+    const setPlace=(nm,la,lo,note)=>{const q=getQ();la=+(+la).toFixed(4);lo=+(+lo).toFixed(4);q.lat=la;q.lon=lo;nm=String(nm||'').trim();if(nm){q.label=nm;q._auto=nm}if(nm&&(!q.text||/^Waar ligt/.test(q.text)))q.text='Waar ligt '+nm.replace(/ \(.*\)/,'')+'?';
+      if(!fits(q.region,la,lo)){q.region=['nl','eu','world'].find(r=>fits(r,la,lo))||'world';save();Maker.renderEd();toast('Kaart aangepast naar '+REG[q.region].name);return}
+      $('[data-k=label]',el).value=q.label;$('[data-k=text]').value=q.text;mv.setPins([{lat:la,lon:lo,star:1}]);mv.focus(la,lo,MAPS[q.region].w/3);$('#edLL').textContent=`Gekozen: ${la}, ${lo}${note?' · '+note:''}`;save();Maker.renderList()};
+    const R=$('#edPr',el);
+    const show=list=>{if(!list.length){R.innerHTML='<p class="mute" style="margin:6px 0 0">Niets gevonden. Probeer een andere schrijfwijze of klik zelf op de kaart.</p>';return}if(list.length===1){const x=list[0];R.innerHTML='';setPlace(x.n,x.lat,x.lon,x.note);return}
+      R.innerHTML=list.map((x,k)=>`<button data-k="${k}"><b>${esc(x.n)}</b><span>${esc(x.ctx||'')}</span></button>`).join('');R.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=list[+b.dataset.k];R.innerHTML='';setPlace(x.n,x.lat,x.lon,x.note)}};
+    const go=async()=>{const t=$('#edPs',el).value.trim();if(!t)return;R.innerHTML='<p class="mute" style="margin:6px 0 0">Zoeken…</p>';const nt=norm(t);
+      const local=[...PLACES.nl,...PLACES.world].filter(([n])=>norm(n).includes(nt)).slice(0,5).map(([n,lat,lon])=>({n,lat,lon,ctx:'uit de ingebouwde lijst',sure:norm(n)===nt}));
+      if(local.length===1&&local[0].sure)return show(local);
+      if(MODE==='web'){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=nl&q='+encodeURIComponent(t));const j=await r.json();const web=(Array.isArray(j)?j:[]).map(x=>({n:x.name||String(x.display_name||'').split(',')[0],lat:+x.lat,lon:+x.lon,ctx:String(x.display_name||'').split(',').slice(1,4).join(',').trim()})).filter(x=>isFinite(x.lat)&&isFinite(x.lon));return show([...local.filter(l=>!web.some(w=>norm(w.n)===norm(l.n))),...web].slice(0,8))}catch(e){if(local.length)return show(local);R.innerHTML='<p class="mute" style="margin:6px 0 0">Zoeken lukte niet (geen internet?). Klik zelf op de kaart.</p>';return}}
+      const sm=await use('sample');if(!sm){return show(local)}
+      try{const x=await sm.json(`Geef de coördinaten van deze plek: "${t}". Antwoord met alleen JSON: {"naam":"gangbare Nederlandse naam","context":"provincie of land","lat":52.1234,"lon":5.1234}. Bestaat de plek niet of is het onduidelijk, antwoord dan {"naam":null}.`,{modelTier:'quick'});
+        if(!x||!x.naam||!isFinite(+x.lat)||!isFinite(+x.lon))return show(local);show([{n:String(x.naam),lat:+x.lat,lon:+x.lon,ctx:(x.context?x.context+' · ':'')+'volgens Claude',note:'volgens Claude, controleer op de kaart',sure:!local.length}, ...local])}
+      catch(e){show(local)}};
+    $('#edPg',el).onclick=go;$('#edPs',el).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},
   pub:q=>({region:q.region}),
   host:q=>`<div class="hmap" id="hMapQ" style="--ar:${MAPS[q.region].w/MAPS[q.region].h}"></div>`,
   hostAfter(q,el){MapView($('#hMapQ',el),q.region,{noPick:1})},
