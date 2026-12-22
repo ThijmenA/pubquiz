@@ -140,7 +140,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
 .mkspeed{background:var(--g3);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer}
 .mk-bar .t{flex:1 1 220px;font-weight:800}
 .mk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding:20px max(3vw,12px) 60px;max-width:1400px;margin:0 auto}
-.qlist{display:flex;flex-direction:column;gap:8px}
+.qlist{display:flex;flex-direction:column;gap:8px}#mkEd{scroll-margin-top:var(--mkbarh,80px)}@media(min-width:821px){.mkside{position:sticky;top:var(--mkbarh,80px);align-self:start;max-height:calc(100vh - var(--mkbarh,80px) - 60px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;scrollbar-width:thin}.mkside .mktabs{position:sticky;top:-2px;z-index:2}}
 .qi{display:grid;grid-template-columns:14px 30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;border:2px solid transparent}
 .qi.sel{border-color:var(--gold)}.qi .grip{cursor:grab;color:var(--mute);touch-action:none;display:grid;place-items:center;height:36px;margin:-8px -4px;padding:0 4px}.qi .grip:active{cursor:grabbing}.qi.drag{opacity:.85;box-shadow:0 10px 24px rgba(0,0,0,.4);border-color:var(--gold);position:relative;z-index:2}
 .islinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.qi .n{font-family:"Alfa Slab One";color:var(--gold);font-size:18px}
@@ -172,7 +172,7 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12
     <a class="btn sm gold" href="#host">Presenteer</a>
   </div>
   <div class="mk">
-    <div>
+    <div class="mkside" id="mkSide">
       <div class="mktabs" id="mkTabs"></div><div class="qlist" id="mkList"></div>
       <button class="btn gold" id="mkAdd" style="width:100%;margin-top:10px">＋ Vraag toevoegen</button>
       <p class="mute" id="mkStore" style="font-size:13px;margin-top:12px"></p>
@@ -357,7 +357,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='22 dec, 17:45';
+const VERSION='22 dec, 18:00';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -672,12 +672,15 @@ const Maker={quiz:null,sel:0,
   renderBar(){$('#mkSpeed').checked=!this.quiz.noSpeed;const s=$('#mkSel');s.innerHTML=Store.all().map(q=>`<option value="${esc(q.id)}" ${q===this.quiz?'selected':''}>${esc(q.title||'Naamloos')}${q.ro?' (GitHub)':''}</option>`).join('');$('#mkTitle').value=this.quiz.title||'';
     $('#mkStore').textContent=Store.mode==='db'?'Quizzen worden online bewaard bij dit artifact; spelers kunnen ze niet lezen.':'Quizzen worden in deze browser bewaard. Gebruik Opslaan / openen om een bestand te downloaden.'},
   render(){this.renderBar();this.renderList();this.renderEd()},
-  renderList(){const qs=this.quiz.qs,mg=this.tab==='mg',nq=qs.filter(q=>!q.mini).length,nm=qs.filter(q=>q.mini).length;
+  renderList(){this.barH&&this.barH();const qs=this.quiz.qs,mg=this.tab==='mg',nq=qs.filter(q=>!q.mini).length,nm=qs.filter(q=>q.mini).length;
     $('#mkTabs').innerHTML=`<button data-tab="q" class="${mg?'':'on'}">Quizvragen <span>${nq}</span></button><button data-tab="mg" class="${mg?'on':''}">Dobbelspel &amp; minigames <span>${nm}</span></button>`;
     const items=qs.map((q,i)=>({q,i})).filter(x=>!!x.q.mini===mg);let nr=0;
     $('#mkList').innerHTML=(mg?`<div class="qi ${this.sel===-1?'sel':''}" data-i="-1"><span></span><span class="n">${dieSVG(5,'dsm')}</span><div><div class="tx">Dobbelspel-instellingen</div><div class="ty">${diceCfg(this.quiz).on?'Aan':'Uit'} · worpen, rad, snelle en persoonlijke vragen</div></div><span class="mute">›</span></div>`:'')+
       (items.length?items.map(({q,i})=>{nr++;return`<div class="qi ${i===this.sel?'sel':''}" data-i="${i}"><span class="grip" title="Sleep om te verplaatsen" aria-label="Verplaats"><svg viewBox="0 0 12 20" width="12" height="20"><g fill="currentColor"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></g></svg></span><span class="n">${mg?dieSVG(6,'dsm'):nr}</span><div><div class="tx">${esc(q.text||q.word||'(nog geen vraag)')}</div><div class="ty">${TYPES[q.type].name}${q.intro?' · Voorwoord':''}${q.ai?' · <span class="tag ai">AI, controleer</span>':''}</div></div><span class="mute">›</span></div>`}).join(''):`<p class="mute">${mg?'Nog geen minigame-vragen. Voeg er een toe, bijvoorbeeld een bluf-ronde; die komt dan op het minigame-rad.':'Nog geen vragen. Voeg er een toe of laat Claude een ronde maken.'}</p>`);
     $('#mkAdd').textContent=mg?'＋ Minigame-vraag toevoegen':'＋ Vraag toevoegen'},
+  barH(){const b=$('#v-maker .mk-bar'),h=b&&getComputedStyle(b).position==='sticky'?b.offsetHeight:0;document.documentElement.style.setProperty('--mkbarh',(h+12)+'px');return h+12},
+  toEd(){const ed=$('#mkEd');if(!ed)return;const H=this.barH();if(innerWidth<=820){ed.scrollIntoView({behavior:'smooth'});return}const r=ed.getBoundingClientRect();if(r.top<H-8||r.top>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+r.top-H),behavior:'smooth'})},
+  showSel(){const it=$('#mkList .qi.sel'),sd=$('#mkSide');if(!it||!sd||innerWidth<=820)return;const a=it.getBoundingClientRect(),b=sd.getBoundingClientRect();if(a.top<b.top+60||a.bottom>b.bottom-10)sd.scrollTop+=a.top-b.top-b.height/3},
   setTab(t){this.tab=t;const qs=this.quiz.qs,first=qs.findIndex(q=>!!q.mini===(t==='mg'));this.sel=t==='mg'?-1:Math.max(0,first);if(t==='q'&&first<0)this.sel=qs.length?0:0;this.renderList();this.renderEd()},
   renderEd(){const el=$('#mkEd');{const q0=this.quiz.qs[this.sel];if(q0&&!!q0.mini!==(this.tab==='mg'))this.tab=q0.mini?'mg':'q'}if(this.sel===-1){el.oninput=el.onchange=el.onclick=null;return this.diceEd(el)}el.onchange=null;const q=this.quiz.qs[this.sel];if(!q){el.innerHTML=`<h3>Begin met een vraag</h3><p class="mute">Kies links “Vraag toevoegen”.</p>`;return}const T=TYPES[q.type];
     el.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">${q.mini?'Minigame-vraag':'Vraag '+this.quiz.qs.slice(0,this.sel+1).filter(x=>!x.mini).length}</h3><span class="tag">${T.name}</span></div>
@@ -728,7 +731,7 @@ const Maker={quiz:null,sel:0,
   imgLink(el){const a=$('#edImgS',el),q=this.quiz.qs[this.sel];if(!a||!q)return;const k=imgKeys(q);a.href=k?'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(k):'https://images.google.com/';a.title=k?'Zoekt op: '+k:''},
   setImg(img){if(this.sel<0||!this.quiz.qs[this.sel])return;this.fork();this.quiz.qs[this.sel].img=img;this.save();closeModal();this.renderEd();toast('Afbeelding toegevoegd')},
   add(){const m=modal(`<h2 style="font-size:28px;margin-bottom:14px">Wat voor vraag?</h2><div class="types">${Object.entries(TYPES).map(([k,t])=>`<button data-t="${k}"><b>${t.name}</b><span>${t.blurb}</span></button>`).join('')}</div>`);
-    m.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;this.fork();const q={id:uid(),type:b.dataset.t,...TYPES[b.dataset.t].def()};if(this.tab==='mg')q.mini=true;const at=this.sel>=0&&this.quiz.qs[this.sel]&&!!this.quiz.qs[this.sel].mini===!!q.mini?this.sel+1:this.quiz.qs.length;this.quiz.qs.splice(at,0,q);this.sel=at;this.save();closeModal();this.renderList();this.renderEd()}},
+    m.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;this.fork();const q={id:uid(),type:b.dataset.t,...TYPES[b.dataset.t].def()};if(this.tab==='mg')q.mini=true;const at=this.sel>=0&&this.quiz.qs[this.sel]&&!!this.quiz.qs[this.sel].mini===!!q.mini?this.sel+1:this.quiz.qs.length;this.quiz.qs.splice(at,0,q);this.sel=at;this.save();closeModal();this.renderList();this.renderEd();this.showSel();this.toEd()}},
   io(){const ro=this.quiz.builtin||this.quiz.ro;const m=modal(`<h2 style="font-size:28px">Opslaan en openen</h2>
       <p class="mute">Een quiz is één klein bestand (.json). Download het om te bewaren, te delen of op je eigen website te zetten.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="ioDl">Download “${esc(slug(this.quiz.title))}.json”</button><label class="btn">Open een quizbestand<input type="file" accept=".json,application/json" id="ioF" hidden multiple></label></div>
@@ -797,12 +800,12 @@ document.addEventListener('paste',async e=>{if(!$('#v-maker').classList.contains
 $('#mkEd').addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
 $('#mkEd').addEventListener('drop',async e=>{const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));if(!f||Maker.sel<0)return;e.preventDefault();Maker.setImg(await shrink(f,900))});
 $('#mkList').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const it=g.closest('.qi');it.classList.add('drag');
-  const mv=ev=>{ev.preventDefault();for(const x of $$('#mkList .qi')){if(x===it||+x.dataset.i<0)continue;const r=x.getBoundingClientRect();if(ev.clientY>r.top&&ev.clientY<r.bottom){if(ev.clientY<r.top+r.height/2){if(x.previousElementSibling!==it)x.before(it)}else if(x.nextElementSibling!==it)x.after(it);break}}if(ev.clientY<80)scrollBy(0,-14);else if(ev.clientY>innerHeight-50)scrollBy(0,14)};
+  const mv=ev=>{ev.preventDefault();for(const x of $$('#mkList .qi')){if(x===it||+x.dataset.i<0)continue;const r=x.getBoundingClientRect();if(ev.clientY>r.top&&ev.clientY<r.bottom){if(ev.clientY<r.top+r.height/2){if(x.previousElementSibling!==it)x.before(it)}else if(x.nextElementSibling!==it)x.after(it);break}}{const sd=$('#mkSide'),own=sd&&sd.scrollHeight>sd.clientHeight+2&&innerWidth>820,b=own?sd.getBoundingClientRect():{top:0,bottom:innerHeight},sc=(y)=>own?sd.scrollBy(0,y):scrollBy(0,y);if(ev.clientY<b.top+80)sc(-14);else if(ev.clientY>b.bottom-50)sc(14)}};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);it.classList.remove('drag');Maker.dragJust=Date.now();const order=$$('#mkList .qi').map(x=>+x.dataset.i).filter(i=>i>=0);if(order.every((v,k)=>k===0||v>order[k-1])){Maker.renderList();return}
     Maker.fork();const old=Maker.quiz.qs.slice(),slots=order.slice().sort((a,b)=>a-b),nq=old.slice();slots.forEach((pos,k)=>nq[pos]=old[order[k]]);Maker.quiz.qs=nq;const sq=old[Maker.sel];Maker.sel=Math.max(0,nq.indexOf(sq));Maker.save();Maker.renderList();Maker.renderEd()};
   addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 $('#mkTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)Maker.setTab(b.dataset.tab)};
-$('#mkList').onclick=e=>{if(e.target.closest('.grip')||Date.now()-(Maker.dragJust||0)<300)return;const d=e.target.closest('[data-i]');if(!d)return;Maker.sel=+d.dataset.i;Maker.renderList();Maker.renderEd();if(innerWidth<820)$('#mkEd').scrollIntoView({behavior:'smooth'})};
+$('#mkList').onclick=e=>{if(e.target.closest('.grip')||Date.now()-(Maker.dragJust||0)<300)return;const d=e.target.closest('[data-i]');if(!d)return;Maker.sel=+d.dataset.i;Maker.renderList();Maker.renderEd();Maker.toEd()};
 
 /* =====================================================================
    QUIZMASTER (host)
