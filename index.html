@@ -357,7 +357,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='22 dec, 16:30';
+const VERSION='22 dec, 17:30';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -1169,7 +1169,7 @@ Object.assign(Maker,{
       <h3 style="margin-top:22px;font-size:20px">Op het minigame-rad</h3><div class="wchk">${['duel','group','pers','bomb'].map(k=>`<label class="okpick"><input type="checkbox" data-w="${k}" ${cfg.wheel[k]?'checked':''}> ${MINI[k].n}</label>`).join('')}</div>
       <p class="mute" style="font-size:14px;margin:6px 0 0">Ook een gewone vraag kan op het rad, bijvoorbeeld een bluf-ronde: open die vraag en vink <b>Bewaar voor het minigame-rad</b> aan. ${(()=>{const c={};q.qs.forEach(x=>{if(x.mini)c[x.type]=(c[x.type]||0)+1});const t=Object.entries(c).map(([k,n])=>n+'× '+TYPES[k].name);return t.length?'Nu bewaard: '+t.join(', ')+'.':'Nu nog geen bewaarde vragen.'})()}</p>
       <details class="fold" ${this.openPool?'open':''} data-fold="openPool"><summary>Snelle vragen <span class="mute">· ${cfg.pool.length||'ingebouwd: '+DPOOL.length} · voor duel, groepsvraag en bomspel</span></summary><p class="mute" style="font-size:14px;margin-top:0">${cfg.pool.length?cfg.pool.length+' eigen vragen.':'Leeg: dan worden '+DPOOL.length+' ingebouwde algemene-ontwikkelingvragen gebruikt.'} Voor het bomspel heb je er snel 30 of meer nodig.</p>
-      <div id="dPool">${(d.pool||[]).map((x,i)=>row('pool',x,i)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-add="pool">＋ Snelle vraag</button><button class="btn sm" id="dAI" hidden>Laat Claude 25 snelle vragen maken</button><span class="mute" id="dAIs" style="font-size:14px"></span></div></details>
+      <div id="dPool">${(d.pool||[]).map((x,i)=>row('pool',x,i)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-add="pool">＋ Snelle vraag</button><button class="btn sm" id="dAI" hidden>Laat Claude 25 nieuwe vragen maken</button>${(d.pool||[]).length?'<button class="btn sm ghost" id="dClr">Verwijder alle snelle vragen</button>':''}<span class="mute" id="dAIs" style="font-size:14px"></span></div></details>
       <details class="fold" ${this.openPers?'open':''} data-fold="openPers"><summary>Persoonlijke vragen <span class="mute">· ${cfg.pers.length}</span></summary><p class="mute" style="font-size:14px;margin-top:0">Een makkelijke vraag over iemand zelf. Vul bij "voor wie" dezelfde naam in die die persoon op de telefoon gebruikt.</p>
       <div id="dPers">${(d.pers||[]).map((x,i)=>row('pers',x,i)).join('')}</div><button class="btn sm" data-add="pers">＋ Persoonlijke vraag</button></details>`;
     $$('details.fold',el).forEach(x=>x.addEventListener('toggle',()=>{this[x.dataset.fold]=x.open}));
@@ -1179,10 +1179,24 @@ Object.assign(Maker,{
       if(t.dataset.face!=null){dd.faces=dd.faces&&dd.faces.length===6?dd.faces:JSON.parse(JSON.stringify(DFACES));const f=dd.faces[+t.dataset.face];f[t.dataset.ff]=t.value;if(t.dataset.ff==='t'){if(t.value==='mini')f.x='Minigame!';else if(f.x==='Minigame!')f.x='';sv();return this.diceEd(el)}sv();return}
       const r=t.closest('.pqr');if(r&&t.dataset.f){const L=dd[r.dataset.l]=dd[r.dataset.l]||[],x=L[+r.dataset.i];const f=t.dataset.f;if(f==='text'||f==='voor')x[f]=t.value;else if(f==='ok'){x.ok=+t.value;$$('[data-f^=o]',r).forEach((inp,j)=>inp.style.borderColor=j===x.ok?'var(--ok)':'')}else{x.opts=x.opts||['','','',''];x.opts[+f.slice(1)]=t.value}sv()}};
     el.onclick=e=>{const t=e.target;const add=t.dataset.add;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};if(add){this[add==='pool'?'openPool':'openPers']=true;(dd[add]=dd[add]||[]).push({text:'',opts:['','','',''],ok:0,...(add==='pers'?{voor:''}:{})});sv();this.diceEd(el);return}
+      if(t.id==='dClr'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Zeker weten? Klik nog een keer';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Verwijder alle snelle vragen'}},4000);return}dd.pool=[];sv();this.diceEd(el);toast('Snelle vragen verwijderd');return}
       if(t.dataset.del){const r=t.closest('.pqr');dd[r.dataset.l].splice(+r.dataset.i,1);sv();this.diceEd(el)}if(t.dataset.shuf){const r=t.closest('.pqr'),x=dd[r.dataset.l][+r.dataset.i];const z=shufQ({text:x.text,opts:x.opts||[],ok:+x.ok||0});x.opts=[...z.opts,'','','',''].slice(0,4);x.ok=z.ok;sv();this.diceEd(el);toast('Gehusseld')}};
     use('sample').then(sm=>{const b=$('#dAI',el);if(!sm||!b)return;b.hidden=false;b.onclick=async()=>{b.disabled=true;$('#dAIs').textContent='Claude bedenkt vragen…';
-      try{const arr=await sm.json(`Maak 25 korte meerkeuzevragen in het Nederlands voor een quiz met hoogopgeleide volwassenen (25+). Pittig maar eerlijk: algemene ontwikkeling, geschiedenis, wetenschap, aardrijkskunde, cultuur en sport. Elke vraag moet in een paar seconden te lezen en te beantwoorden zijn, met geloofwaardige foute opties. Antwoord met alleen een JSON-array: [{"text":"vraag","opts":["A","B","C","D"],"ok":0}] waarbij ok de index (0-3) van het goede antwoord is; wissel de plek af. Alleen vragen waarvan het antwoord zeker klopt.${this.quiz.title?' Thema mag losjes aansluiten bij: '+this.quiz.title:''}`,{cache:false});
-        const qs=(Array.isArray(arr)?arr:[]).filter(x=>x&&x.text&&Array.isArray(x.opts)&&x.opts.length>=2).map(x=>({text:String(x.text).slice(0,200),opts:[0,1,2,3].map(j=>String(x.opts[j]??'')),ok:clamp(+x.ok||0,0,3)}));if(!qs.length)throw 0;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};(dd.pool=dd.pool||[]).push(...qs);sv();this.diceEd(el);toast(qs.length+' snelle vragen toegevoegd')}
+      try{const have=((this.quiz.dice||{}).pool||[]).map(x=>x.text).filter(Boolean).slice(-60);
+        const arr=await sm.json(`Je schrijft vragen voor een pubquiz met hoogopgeleide volwassenen (25 tot 40 jaar, universitair niveau). Maak 30 meerkeuzevragen in het Nederlands.
+
+NIVEAU: pittig. Een slimme volwassene moet ongeveer de helft goed hebben. Voorbeelden van het goede niveau:
+- Welk element heeft het chemisch symbool K? (Krypton / Kalium / Koper / Kobalt)
+- In welk land ligt Timboektoe? (Niger / Mali / Mauritanië / Tsjaad)
+- In welk jaar begon de Tachtigjarige Oorlog? (1555 / 1568 / 1572 / 1588)
+- Welke planeet heeft de kortste dag? (Mars / Jupiter / Saturnus / Venus)
+VEEL TE MAKKELIJK en dus verboden: vragen over kleuren, dierengeluiden, aantal poten of wielen, rekensommen, dagen van de week, hoofdstad van Nederland, of iets wat een kind van 12 weet.
+
+Onderwerpen gemengd: geschiedenis, wetenschap, aardrijkskunde, taal, kunst en cultuur, muziek, film, sport, economie, eten en drinken, Nederland en de wereld. Korte vragen (max 15 woorden) en korte opties, want er wordt snel achter elkaar gespeeld. Drie geloofwaardige foute opties uit dezelfde categorie (geen grapopties). Alleen vragen waarvan het antwoord zeker en eenduidig klopt.${have.length?' Herhaal deze bestaande vragen niet: '+have.join(' | '):''}
+
+Geef bij elke vraag "lvl": hoe moeilijk voor een hoogopgeleide volwassene, van 1 (iedereen weet het) tot 5 (bijna niemand). Mik op 3 en 4.
+Antwoord met alleen een JSON-array: [{"text":"vraag","opts":["A","B","C","D"],"ok":1,"lvl":3}] waarbij ok de index (0-3) van het goede antwoord is; wissel de plek af.`,{cache:false});
+        const seen=new Set(have.map(norm));const qs=(Array.isArray(arr)?arr:[]).filter(x=>x&&x.text&&Array.isArray(x.opts)&&x.opts.length>=4&&!(+x.lvl>0&&+x.lvl<3)&&!seen.has(norm(x.text))).slice(0,25).map(x=>({text:String(x.text).slice(0,200),opts:[0,1,2,3].map(j=>String(x.opts[j]??'')),ok:clamp(+x.ok||0,0,3)}));if(!qs.length)throw 0;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};(dd.pool=dd.pool||[]).push(...qs);sv();this.diceEd(el);toast(qs.length+' snelle vragen toegevoegd')}
       catch(err){b.disabled=false;$('#dAIs').textContent='Lukte niet, probeer nog eens.'}}})}});
 
 
