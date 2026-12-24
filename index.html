@@ -360,7 +360,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='24 dec, 16:00';
+const VERSION='24 dec, 16:15';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -1231,19 +1231,40 @@ Object.assign(Maker,{
       <details class="fold" ${this.openPool?'open':''} data-fold="openPool"><summary>Snelle vragen <span class="mute">· ${cfg.pool.length||'ingebouwd: '+DPOOL.length} · meerkeuze voor duel en groepsvraag</span></summary><p class="mute" style="font-size:14px;margin-top:0">${cfg.pool.length?cfg.pool.length+' eigen vragen.':'Leeg: dan worden '+DPOOL.length+' ingebouwde algemene-ontwikkelingvragen gebruikt.'}</p>
       <div id="dPool">${(d.pool||[]).map((x,i)=>row('pool',x,i)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" data-add="pool">＋ Snelle vraag</button>${(d.pool||[]).length?'<button class="btn sm ghost" data-clr="pool">Verwijder alle snelle vragen</button>':''}</div>${gen('pool','snelle vragen')}</details>
       <details class="fold" ${this.openPers?'open':''} data-fold="openPers"><summary>Persoonlijke vragen <span class="mute">· ${cfg.pers.length}</span></summary><p class="mute" style="font-size:14px;margin-top:0">Een makkelijke vraag over iemand zelf. Vul bij "voor wie" dezelfde naam in die die persoon op de telefoon gebruikt.</p>
-      <div id="dPers">${(d.pers||[]).map((x,i)=>row('pers',x,i)).join('')}</div><button class="btn sm" data-add="pers">＋ Persoonlijke vraag</button></details>`;
+      <div id="dPers">${(d.pers||[]).map((x,i)=>row('pers',x,i)).join('')}</div><button class="btn sm" data-add="pers">＋ Persoonlijke vraag</button>
+      <div class="genrow pgen" data-gk="pers" hidden><b style="width:100%">Laat Claude persoonlijke vragen maken</b><input data-pg="naam" placeholder="Voor wie (naam)" value="${esc(this.pgName||'')}" style="width:200px"><span class="mute">aantal</span><input type="number" data-pg="n" min="1" max="15" value="${this.pgN||3}" aria-label="Aantal">
+      <textarea data-pg="desc" rows="3" placeholder="Beschrijf de persoon: hobby's, werk, huisdieren, favoriete eten, reizen, grappige gewoontes… Claude gebruikt alleen wat hier staat." style="width:100%">${esc(this.pgName&&(d.pdesc||{})[this.pgName.toLowerCase()]||'')}</textarea><button class="btn sm" data-pgen="1">Maak vragen</button><span class="mute" data-gs="pers" style="font-size:14px"></span></div></details>`;
     $$('details.fold',el).forEach(x=>x.addEventListener('toggle',()=>{this[x.dataset.fold]=x.open}));
     const sv=()=>this.save();
     el.oninput=el.onchange=e=>{const t=e.target;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};
+      if(t.dataset.pg){const v=t.value;if(t.dataset.pg==='naam'){this.pgName=v.trim();const ta=$('[data-pg=desc]',el);const sd=(dd.pdesc||{})[this.pgName.toLowerCase()];if(ta&&sd!=null&&!ta.value.trim())ta.value=sd}else if(t.dataset.pg==='n')this.pgN=clamp(+v||3,1,15);else if(this.pgName){dd.pdesc={...(dd.pdesc||{}),[this.pgName.toLowerCase()]:v.slice(0,3000)};sv()}return}
       if(t.dataset.g){const k=t.closest('[data-gk]').dataset.gk;dd.gen=dd.gen||{};dd.gen[k]={...genCfg(dd,k),[t.dataset.g]:+t.value};sv();return}
       if(t.dataset.d){dd[t.dataset.d]=t.type==='checkbox'?t.checked:+t.value;sv();return}if(t.dataset.w){dd.wheel={...(dd.wheel||{}),[t.dataset.w]:t.checked};sv();return}
       if(t.dataset.face!=null){dd.faces=dd.faces&&dd.faces.length===6?dd.faces:JSON.parse(JSON.stringify(DFACES));const f=dd.faces[+t.dataset.face];f[t.dataset.ff]=t.value;if(t.dataset.ff==='t'){if(t.value==='mini')f.x='Minigame!';else if(f.x==='Minigame!')f.x='';sv();return this.diceEd(el)}sv();return}
       const r=t.closest('.pqr');if(r&&t.dataset.f){const L=dd[r.dataset.l]=dd[r.dataset.l]||[],x=L[+r.dataset.i];const f=t.dataset.f;if(f==='text'||f==='voor'||f==='ans')x[f]=t.value;else if(f==='ok'){x.ok=+t.value;$$('[data-f^=o]',r).forEach((inp,j)=>inp.style.borderColor=j===x.ok?'var(--ok)':'')}else{x.opts=x.opts||['','','',''];x.opts[+f.slice(1)]=t.value}sv()}};
     el.onclick=e=>{const t=e.target;const add=t.dataset.add;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};if(add){this[add==='pool'?'openPool':add==='bpool'?'openBomb':'openPers']=true;(dd[add]=dd[add]||[]).push(add==='bpool'?{text:'',ans:''}:{text:'',opts:['','','',''],ok:0,...(add==='pers'?{voor:''}:{})});sv();this.diceEd(el);return}
       if(t.dataset.clr){const k=t.dataset.clr;if(!t.dataset.sure){t.dataset.sure=t.textContent;t.textContent='Zeker weten? Klik nog een keer';setTimeout(()=>{if(t.isConnected&&t.dataset.sure){t.textContent=t.dataset.sure;delete t.dataset.sure}},4000);return}dd[k]=[];sv();this.diceEd(el);toast(k==='bpool'?'Bomvragen verwijderd':'Snelle vragen verwijderd');return}
-      if(t.dataset.gen){this.genQs(el,t.dataset.gen,t);return}
+      if(t.dataset.gen){this.genQs(el,t.dataset.gen,t);return}if(t.dataset.pgen){this.genPers(el,t);return}
       if(t.dataset.del){const r=t.closest('.pqr');dd[r.dataset.l].splice(+r.dataset.i,1);sv();this.diceEd(el)}if(t.dataset.shuf){const r=t.closest('.pqr'),x=dd[r.dataset.l][+r.dataset.i];const z=shufQ({text:x.text,opts:x.opts||[],ok:+x.ok||0});x.opts=[...z.opts,'','','',''].slice(0,4);x.ok=z.ok;sv();this.diceEd(el);toast('Gehusseld')}};
     use('sample').then(sm=>{if(sm)$$('.genrow',el).forEach(x=>x.hidden=false)})},
+  async genPers(el,btn){const sm=await use('sample');if(!sm)return;const st=$('[data-gs="pers"]',el);const naam=($('[data-pg=naam]',el).value||'').trim(),desc=($('[data-pg=desc]',el).value||'').trim(),n=clamp(+$('[data-pg=n]',el).value||3,1,15);
+    if(!naam){st.textContent='Vul eerst in voor wie.';return}if(desc.length<10){st.textContent='Schrijf eerst iets over '+naam+'.';return}
+    this.pgName=naam;this.pgN=n;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};dd.pdesc={...(dd.pdesc||{}),[naam.toLowerCase()]:desc.slice(0,3000)};this.save();
+    const have=(dd.pers||[]).filter(x=>norm(x.voor||'')===norm(naam)).map(x=>x.text).filter(Boolean);btn.disabled=true;st.textContent=`Claude bedenkt ${n} vragen over ${naam}…`;
+    try{const arr=await sm.json(`Je maakt persoonlijke vragen voor een pubquiz met familie en vrienden. Maak ${n} meerkeuzevragen in het Nederlands over ${naam}, op basis van deze beschrijving:
+
+"""${desc}"""
+
+Regels:
+- De vraag wordt aan ${naam} zelf gesteld op de telefoon; ${naam} moet het antwoord dus zeker weten. Beantwoordt ${naam} hem goed, dan mag die een actie kiezen.
+- Gebruik alleen feiten die in de beschrijving staan. Verzin niets over ${naam}. Staan er minder bruikbare feiten in dan ${n}, maak dan minder vragen.
+- Schrijf in de derde persoon en noem de naam, bijvoorbeeld "Hoe heet de hond van ${naam}?".
+- Korte vraag (max 15 woorden), vier korte opties: het goede antwoord en drie geloofwaardige foute opties uit dezelfde categorie. Mag best grappig zijn, maar nooit kwetsend.${have.length?'\n- Deze vragen bestaan al, herhaal ze niet: '+have.join(' | '):''}
+
+Antwoord met alleen een JSON-array: [{"text":"vraag","opts":["A","B","C","D"],"ok":1}] waarbij ok de index (0-3) van het goede antwoord is; wissel de plek af.`,{cache:false});
+      const seen=new Set(have.map(norm));const qs=(Array.isArray(arr)?arr:[]).filter(x=>x&&x.text&&Array.isArray(x.opts)&&x.opts.length>=2&&!seen.has(norm(x.text))).slice(0,n).map(x=>({voor:naam,text:String(x.text).slice(0,200),opts:[0,1,2,3].map(j=>String(x.opts[j]??'')),ok:clamp(+x.ok||0,0,3)}));if(!qs.length)throw 0;
+      (dd.pers=dd.pers||[]).push(...qs);this.openPers=true;this.save();this.diceEd(el);toast(qs.length+' persoonlijke vragen voor '+naam+' toegevoegd')}
+    catch(err){btn.disabled=false;st.textContent='Lukte niet, probeer nog eens.'}},
   async genQs(el,k,btn){const sm=await use('sample');if(!sm)return;const st=$(`[data-gs="${k}"]`,el);const d=this.quiz.dice||{};const g=genCfg(d,k);const have=(d[k]||[]).map(x=>x.text).filter(Boolean).slice(-80);
     btn.disabled=true;st.textContent=`Claude bedenkt ${g.n} vragen…`;
     try{const arr=await sm.json(genPrompt(k,g.n,g.l,have),{cache:false});const qs=genParse(k,arr,g.n,g.l,have);if(!qs.length)throw 0;this.fork();const dd=this.quiz.dice=this.quiz.dice||{};(dd[k]=dd[k]||[]).push(...qs);this.save();this.diceEd(el);toast(qs.length+(k==='bpool'?' bomvragen':' snelle vragen')+' toegevoegd ('+GENL[g.l].n.toLowerCase()+')')}
