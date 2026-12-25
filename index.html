@@ -389,7 +389,7 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const IN_CLAUDE=typeof window.claude==='object'&&!!window.claude&&typeof window.claude.use==='function';
 const ARTIFACT_URL='';
-const VERSION='25 dec, 15:00';
+const VERSION='25 dec, 15:30';
 const MODE=IN_CLAUDE?'claude':location.protocol.startsWith('http')?'web':'local';
 const NOTE={claude:'<b>Claude-versie.</b> Iedere speler heeft een Claude-account nodig (gratis mag) en moet door de quizmaster zijn uitgenodigd via Delen.',
   web:'<b>Tip:</b> zet iedereen op dezelfde wifi, dan is de verbinding het snelst en betrouwbaarst.',
@@ -473,7 +473,8 @@ const drawCanvas=(str,size=300)=>{const c=document.createElement('canvas');c.wid
 /* ---------------- vraagtypes ---------------- */
 /* een telefoon is een team van een of twee mensen; persoon-id = 'telefoon|0' of 'telefoon|1' */
 const pidOf=id=>String(id).split('|')[0],memOf=p=>p&&p.mem&&p.mem.length?p.mem:[p&&p.n||'?'];
-const persOf=(G,id)=>{const[pid,k]=String(id).split('|');return memOf(G.players[pid])[+k||0]||G.players[pid]?.n||'?'};
+const qmName=G=>(G.dice&&G.dice.qn)||'Thijmen';
+const persOf=(G,id)=>{const[pid,k]=String(id).split('|');if(pid==='qm')return qmName(G);return memOf(G.players[pid])[+k||0]||G.players[pid]?.n||'?'};
 const peopleOf=(G,on)=>Object.entries(G.players).filter(([,p])=>!on||p.on).flatMap(([i,p])=>memOf(p).map((n,k)=>({id:i+'|'+k,pid:i,n,c:p.c,t:memOf(p).length>1?p.n:''})));
 const pn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z ]+/g,'').replace(/\s+/g,' ').trim();
 const nh=t=>{let x=5381;for(const c of t)x=((x*33)^c.charCodeAt(0))>>>0;return x};
@@ -489,7 +490,7 @@ const optBtns=(opts,send)=>`<div class="pbtns">${opts.map((o,i)=>o==null?'':`<bu
 const field=(lab,k,v,type='text',extra='')=>`<label class="f">${lab}</label><input data-k="${k}" type="${type}" value="${esc(v??'')}" ${extra}>`;
 const area=(lab,k,v,ph='')=>`<label class="f">${lab}</label><textarea data-k="${k}" placeholder="${esc(ph)}">${esc(v??'')}</textarea>`;
 const tally=(G,f)=>{const c={};for(const [pid,a] of Object.entries(G.ans)){const k=f(a.v,pid);if(k!=null)c[k]=(c[k]||0)+1}return c};
-const PP=(G,id)=>{const t=G.teams&&G.teamMode&&G.teams[id];if(t)return{n:t.n,c:t.c,e:t.m.map(p=>ANM[G.players[p]?.c]?.e||'').join('')};return G.players[id]||{}};
+const PP=(G,id)=>{if(id==='qm')return{n:qmName(G),c:null};const t=G.teams&&G.teamMode&&G.teams[id];if(t)return{n:t.n,c:t.c,e:t.m.map(p=>ANM[G.players[p]?.c]?.e||'').join('')};return G.players[id]||{}};
 const nameOf=(G,pid)=>PP(G,pid).n||'?';
 const pchip=(G,pid)=>{const p=PP(G,pid);const e=p.e!=null?p.e:(ANM[p.c]?ANM[p.c].e:'');return`<span class="pc" style="background:${colOf(p.c)}">${e?e+' ':''}${esc(p.n||'?')}</span>`};
 const voters=(G,ids,lab,none)=>`<div class="vt">${ids.length?`<span class="vl">${lab}</span>${ids.map(i=>pchip(G,i)).join('')}`:`<span class="vl">${none}</span>`}</div>`;
@@ -943,8 +944,10 @@ const Host={timer:null,pubT:null,
       else if(ph==='wheel'&&v==='spin'&&G.mini&&G.mini.roller===m.pid)this.spin();else if(ph==='duelpick')this.pickOpp(m.pid,v);else if(ph==='mini')this.miniAnswer(m.pid,v);else if(ph==='pickact')this.pickAct(m.pid,v);}
     if(isNew||rec||ren||!wasOn||oldC!==p.c)this.changed(rec);},
   onSp(m){const first=!G.spSeen||Date.now()-G.spSeen>25000;G.spSeen=Date.now();if(first){toast('Spiekbriefje verbonden');this.publish()}
+    if(m.a&&m.a.k===G.key&&G.phase==='dice'&&m.a.v==='roll'&&G.dice.cur?.pid==='qm'&&!G.paused)this.roll();
     if(m.a&&m.a.k===G.key&&G.phase==='bomb'&&(m.a.v==='ok'||m.a.v==='no'))this.bombJudge(m.a.v==='ok')},
   spInfo(){if(!G.spSeen||Date.now()-G.spSeen>25000)return null;const ph=G.phase,q=this.q(),b=G.bomb,m=G.mini;
+    if(ph==='dice'&&G.dice.cur?.pid==='qm'&&G.dice.cur.st==='wait')return{k:'roll',n:qmName(G)};
     if(ph==='bomb'&&b&&b.q)return{k:'bomb',q:b.q.text,a:b.q.ans,last:b.last?{ok:b.last.ok,a:b.last.ans}:null};
     if(ph==='mini'&&m&&m.q)return{k:'q',t:miniInfo(m.kind).n,q:m.q.text,a:m.q.opts[m.q.ok]};
     if(q&&['intro','video','question','vote','reveal'].includes(ph)){let a='';try{a=ansNice(q)}catch(e){}return{k:'q',t:G.inMini?'Minigame':'Vraag '+this.mainPos(G.qi),q:q.text,a:a||'(geen vast antwoord bij dit vraagtype)'}}
@@ -1044,7 +1047,7 @@ const Host={timer:null,pubT:null,
 function joinUrl(code){if(IN_CLAUDE)return ARTIFACT_URL?ARTIFACT_URL+'#join-'+code:'';return location.href.split('#')[0]+'#join-'+code}
 const qLen=t=>{const n=String(t||'').length;return n>120?'q3':n>62?'q2':''};
 document.addEventListener('keydown',e=>{if(TVMODE||!G||e.repeat||G.paused||!(e.key===' '||e.key==='Enter')||!$('#v-host').classList.contains('on')||$('#modal').classList.contains('on'))return;if(e.target.matches('input,textarea,select,button,a'))return;
-  const b={intro:'#hNext',video:'#hNext',dice:'#hDn',minires:'#hDn',boom:'#hDn',wheel:'#hWgo',bombset:'#hBgo',bomb:'#hBok'}[G.phase];const el=b&&$(b);if(!el)return;e.preventDefault();Sfx.init();el.click()});
+  const b={intro:'#hNext',video:'#hNext',dice:'#hDn,#hQr',minires:'#hDn',boom:'#hDn',wheel:'#hWgo',bombset:'#hBgo',bomb:'#hBok'}[G.phase];const el=b&&$(b);if(!el)return;e.preventDefault();Sfx.init();el.click()});
 $('#v-host').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail)b.blur()});
 addEventListener('resize',()=>{if(G&&$('#v-host').classList.contains('on'))Host.fit()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(G)Host.fit()});
 $('#hMain').addEventListener('load',()=>Host.fit(),true);
@@ -1164,13 +1167,15 @@ Object.assign(Host,{
       <label class="okpick" style="font-size:17px;margin:8px 0 6px"><input type="checkbox" id="dOn" ${on?'checked':''}> Dobbelspel aan</label>
       <label class="f">Geheime speltijd in minuten (wordt niet getoond)</label><input id="dMin" type="password" inputmode="numeric" autocomplete="off" value="${esc(d.mins||cfg.mins)}">
       <label class="f">Tijd van het bomspel in seconden (240 = 4 minuten)</label><input id="dB1" type="number" min="20" value="${esc(d.btime||cfg.btime)}">
+      <label class="okpick" style="margin-top:14px"><input type="checkbox" id="dQm" ${d.qm!==false?'checked':''}> Quizmaster gooit ook als minstens één team het goed had, maar niet allemaal</label>
+      <label class="f">Naam van de quizmaster</label><input id="dQn" maxlength="16" value="${esc(qmName(G))}">
       <label class="f">Hoe vaak gooit elke persoon als het team mag dobbelen?</label><select id="dPer">${[1,2,3].map(n=>`<option value="${n}" ${(+d.per||1)===n?'selected':''}>${n} keer (${n*2} worpen voor een team van twee)</option>`).join('')}</select>
       <label class="f">Wat betekent elke worp?</label>${cfg.faces.map((f,i)=>`<div class="optrow dface">${dieSVG(i+1,'dsm')}<select data-ft="${i}" aria-label="Soort bij ${i+1}"><option value="act" ${f.t==='act'?'selected':''}>Actie</option><option value="mini" ${f.t==='mini'?'selected':''}>Minigame-rad</option></select><input data-fx="${i}" aria-label="Actie bij ${i+1}" value="${f.t==='mini'?'':esc(f.x)}" placeholder="${f.t==='mini'?'Het rad draait':'Wat moet deze speler doen?'}" ${f.t==='mini'?'disabled':''}></div>`).join('')}
       <label class="f">Op het minigame-rad</label><div class="wchk">${['duel','group','pers','bomb'].map(k=>`<label class="okpick"><input type="checkbox" data-fw="${k}" ${cfg.wheel[k]?'checked':''}> ${MINI[k].n}</label>`).join('')}</div>
       <p class="mute" style="font-size:14px">Dit geldt voor het spel dat nu loopt; je bewaarde quiz verandert niet. ${cfg.bpool.length?cfg.bpool.length+' eigen bomvragen':'ingebouwde bomvragen'}, ${cfg.pool.length?cfg.pool.length+' eigen snelle vragen':'ingebouwde snelle vragen'}, ${cfg.pers.length} persoonlijke vragen.</p>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn gold" id="dOk">Opslaan</button></div>`);
     box.onchange=e=>{const i=e.target.dataset.ft;if(i==null)return;const x=$(`[data-fx="${i}"]`,box),mini=e.target.value==='mini';x.disabled=mini;x.placeholder=mini?'Het rad draait':'Wat moet deze speler doen?';if(mini)x.value='';else x.focus()};
-    $('#dOk',box).onclick=()=>{{const qd=G.quiz.dice=G.quiz.dice||{};qd.faces=[0,1,2,3,4,5].map(i=>({t:$(`[data-ft="${i}"]`,box).value,x:$(`[data-fx="${i}"]`,box).value.trim()}));qd.wheel={...(qd.wheel||{}),...Object.fromEntries($$('[data-fw]',box).map(c=>[c.dataset.fw,c.checked]))};TV.send(true)}const mins=clamp(parseFloat($('#dMin',box).value)||60,1,600),bt=clamp(+$('#dB1',box).value||240,20,1800);G.dice={...(G.dice||{}),on:$('#dOn',box).checked,mins,btime:bt,per:+$('#dPer',box).value||1};if(G.dice.on&&G.phase!=='lobby'&&!G.dice.end)G.dice.end=Date.now()+mins*60000;closeModal();this.changed();this.render()}},
+    $('#dOk',box).onclick=()=>{{const qd=G.quiz.dice=G.quiz.dice||{};qd.faces=[0,1,2,3,4,5].map(i=>({t:$(`[data-ft="${i}"]`,box).value,x:$(`[data-fx="${i}"]`,box).value.trim()}));qd.wheel={...(qd.wheel||{}),...Object.fromEntries($$('[data-fw]',box).map(c=>[c.dataset.fw,c.checked]))};TV.send(true)}const mins=clamp(parseFloat($('#dMin',box).value)||60,1,600),bt=clamp(+$('#dB1',box).value||240,20,1800);G.dice={...(G.dice||{}),on:$('#dOn',box).checked,mins,btime:bt,per:+$('#dPer',box).value||1,qm:$('#dQm',box).checked,qn:$('#dQn',box).value.trim()};if(G.dice.on&&G.phase!=='lobby'&&!G.dice.end)G.dice.end=Date.now()+mins*60000;closeModal();this.changed();this.render()}},
   linkInfo(){const L=persLinks(G),k=Object.keys(L);return{L,n:k.length,ok:k.filter(v=>L[v]).length}},
   linkModal(){const{L,n}=this.linkInfo(),ppl=peopleOf(G),cnt=v=>diceCfg(G.quiz).pers.filter(p=>String(p.voor||'').trim()===v).length;
     const box=modal(`<h2 style="font-size:26px;margin-bottom:6px">Persoonlijke vragen koppelen</h2><p class="mute" style="margin-top:0">Dit gaat vanzelf op voornaam. Klopt er iets niet, kies dan zelf de juiste persoon; dat wordt onthouden.</p>${n?Object.entries(L).map(([v,id])=>`<div class="lkrow ${id?'':'no'}"><b>${esc(v)}</b><span class="mute">${cnt(v)} ${cnt(v)===1?'vraag':'vragen'}</span><select data-lk="${esc(v)}"><option value="">Niet gekoppeld</option>${ppl.map(p=>`<option value="${esc(p.id)}" ${p.id===id?'selected':''}>${esc(p.n)}${p.t?' ('+esc(p.t)+')':''}</option>`).join('')}</select></div>`).join(''):'<p>Deze quiz heeft nog geen persoonlijke vragen. Je maakt ze in de quizmaker bij Dobbelspel-instellingen.</p>'}<div style="text-align:right;margin-top:14px"><button class="btn gold" id="lkOk">Klaar</button></div>`);
@@ -1219,15 +1224,18 @@ Object.assign(Host,{
     if(mode==='all')acts=on.map(a=>a.i);
     if(mode==='rnd'&&on.length)acts=[on[Math.random()*on.length|0].i];
     const rollers=acts.flatMap(a=>this.rollersOf(a));
+    /* goede vraag (minstens een team goed, niet allemaal): dan gooit de quizmaster als laatste ook */
+    if(rollers.length&&G.diced!==G.qi&&this.qmEarned())rollers.push('qm|0');
     if(!rollers.length){toast(mode==='ok'?'Niemand had het goed, dus niemand gooit':'Niemand mag gooien');return}
     G.diced=G.qi;G.dice.q=rollers;G.dice.i=0;G.dice.mode=mode;this.diceTurn()},
   /* alle mensen van een team (een telefoon, of samengevoegde telefoons), eventueel meerdere rondes */
   rollersOf(a){const pids=G.teamMode&&G.teams?.[a]?G.teams[a].m.filter(p=>G.players[p]?.on):[a],one=pids.flatMap(p=>memOf(G.players[p]).map((_,k)=>p+'|'+k));return Array.from({length:clamp(+G.dice.per||1,1,3)},()=>one).flat()},
-  teamOf(pid){if(G.teamMode){const a=this.actorOf(pid);if(a)return PP(G,a).n}const p=G.players[pid];return memOf(p).length>1?p.n:''},
+  qmEarned(){const q=this.q(),res=G.hist[G.qi]||{},on=this.actors().filter(a=>a.on),ok=on.filter(a=>res[a.i]?.ok).length;return G.dice.qm!==false&&!G.inMini&&!!q&&['mc','open','map','bluf','coll'].includes(q.type)&&ok>0&&ok<on.length},
+  teamOf(pid){if(pid==='qm')return'Quizmaster';if(G.teamMode){const a=this.actorOf(pid);if(a)return PP(G,a).n}const p=G.players[pid];return memOf(p).length>1?p.n:''},
   rn(m){return persOf(G,m.roller+'|'+(m.rk||0))},
   diceTurn(){const id=G.dice.q[G.dice.i];G.dice.cur={id,pid:pidOf(id),v:0,st:'wait'};G.mini=null;G.bomb=null;this.setPhase('dice')},
   roll(){const c=G.dice.cur;if(!c||c.st!=='wait')return;c.v=1+(Math.random()*6|0);c.st='rolling';Sfx.play('roll');this.publish();this.render();
-    setTimeout(()=>{if(G.phase!=='dice'||G.dice.cur!==c)return;c.st='done';const f=diceCfg(G.quiz).faces[c.v-1];c.f=f;Sfx.play(f.t==='mini'?'start':'answer');this.publish();this.render();if(f.t==='mini')setTimeout(()=>{if(G.phase==='dice'&&G.dice.cur===c)this.wheel()},1800)},1500)},
+    setTimeout(()=>{if(G.phase!=='dice'||G.dice.cur!==c)return;c.st='done';let f=diceCfg(G.quiz).faces[c.v-1];if(c.pid==='qm'&&f.t==='mini')f={t:'act',x:'Kies zelf een actie!'};c.f=f;Sfx.play(f.t==='mini'?'start':'answer');this.publish();this.render();if(f.t==='mini')setTimeout(()=>{if(G.phase==='dice'&&G.dice.cur===c)this.wheel()},1800)},1500)},
   nextRoller(){if(G.mret)return this.miniBack();G.dice.i++;if(G.dice.i<(G.dice.q||[]).length)return this.diceTurn();G.dice.cur=null;G.dice.done=true;this.setPhase('dicedone')},
   /* zelf gestarte minigame: terug naar waar je was */
   miniBack(){const r=G.mret;G.mret=null;Object.assign(G,r.s);G.mini=null;G.bomb=null;if(r.ph==='dice'){const c=G.dice.cur=r.cur;if(r.give)G.dice.q.splice(G.dice.i+1,0,...r.give);return c&&c.st==='wait'?this.diceTurn():this.nextRoller()}
@@ -1256,12 +1264,14 @@ Object.assign(Host,{
       if(q){G.persUsed.push(q.text);G.mini.rk=+L[String(q.voor).trim()].split('|')[1]||0;G.mini.q=shufQ({text:q.text,opts:q.opts.slice(0,4),ok:+q.ok||0});G.mini.own=1}else{G.mini.q=this.poolQ();G.mini.own=0}G.mini.parts=[ra];return this.count(4)}},
   endQMini(){const res=G.hist[G.qi]||{},mx=Math.max(0,...Object.values(res).map(r=>r.p||0)),win=Object.entries(res).filter(([,r])=>mx>0&&r.p===mx).map(([i])=>PP(G,i).n||'?');const kind=G.inMini.kind,roller=G.inMini.roller;G.qi=G.mainQi;G.inMini=null;
     G.mini={kind,roller,done:1,txt:win.length?`${win.length>1?win.slice(0,-1).join(', ')+' en '+win[win.length-1]:win[0]} ${win.length>1?'winnen':'wint'} de minigame! Pak een cadeau uit de pot.`:'Niemand scoorde punten. Er gebeurt niets.'};this.setPhase('minires')},
+  canNewQ(){const m=G.mini;return!!m&&!!m.q&&!G.inMini&&['duel','group','pers'].includes(m.kind)&&(G.phase==='mini'||G.phase==='minires'&&!(m.kind==='pers'&&m.win))},
+  newMiniQ(){if(!this.canNewQ())return;const m=G.mini;m.done=0;m.txt='';m.win=null;if(m.kind==='pers')return this.startMini();m.q=this.poolQ();this.count(4)},
   miniGo(){G.mini.ans={};G.mini.wrong=[];G.mini.win=null;G.mini.dl=Date.now()+(G.mini.kind==='group'?25000:20000);this.setPhase('mini')},
   poolQ(){const pool=diceCfg(G.quiz).pool,src=pool.length?pool:DPOOL;G.pu=G.pu||[];let free=src.map((_,i)=>i).filter(i=>!G.pu.includes((pool.length?'p':'d')+i));if(!free.length){G.pu=G.pu.filter(x=>!x.startsWith(pool.length?'p':'d'));free=src.map((_,i)=>i)}const i=free[Math.random()*free.length|0];G.pu.push((pool.length?'p':'d')+i);const q=src[i];return shufQ({text:q.text,opts:q.opts.slice(0,4),ok:+q.ok||0})},
   miniAnswer(pid,v){const m=G.mini,aid=this.actorOf(pid);if(!m||m.done||!Number.isInteger(v)||v<0||v>3)return;if(!m.parts.includes(aid)||aid in m.ans)return;if(m.kind==='pers'&&pid!==m.roller)return;
     m.ans[aid]={v,t:Date.now()-G.t0,by:pid};if(v===m.q.ok){m.win=aid;Sfx.play('answer');return this.miniEnd()}m.wrong.push(aid);Sfx.play('wrong');if(m.parts.every(p=>p in m.ans))return this.miniEnd();this.changed()},
   miniEnd(){const m=G.mini;if(!m||m.done)return;m.done=1;const N=i=>PP(G,i).n||'?',rn=this.rn(m),ra=this.actorOf(m.roller),ok=m.q.opts[m.q.ok];
-    if(m.kind==='duel'){const opp=m.parts.find(p=>p!==ra);m.txt=m.win?`${N(m.win)} wint het duel! Pak een cadeau van ${N(m.win===ra?opp:ra)}.`:`Niemand had het goed (het was: ${ok}). Er gebeurt niets.`}
+    if(m.kind==='duel'){const opp=m.parts.find(p=>p!==ra);m.txt=m.win?`${N(m.win)} wint het duel! Pak een cadeau van ${N(m.win===ra?opp:ra)}.`:`Niemand had het goed (het was: ${ok}).`}
     if(m.kind==='group')m.txt=m.win?`${N(m.win)} was het snelst! Pak een cadeau uit de pot.`:`Niemand had het goed (het was: ${ok}).`;
     if(m.kind==='pers'){if(m.win){m.acts=diceCfg(G.quiz).faces.filter(f=>f.t==='act').map(f=>f.x);return this.setPhase('pickact')}m.txt=`Helaas ${rn}, het was: ${ok}. Deze keer geen actie.`}
     this.setPhase('minires')},
@@ -1291,11 +1301,11 @@ Object.assign(Host,{
   canSkip(){return['intro','video','question','vote','judge'].includes(G.phase)},
   giveBtn(){return this.canGive()?`<button class="btn sm ghost" data-r="pick">🎲 Laat iemand dobbelen</button>`:''},
   renderDice(M,B){const ph=G.phase,d=G.dice,N=i=>PP(G,i).n||'?';let btns='',left='';const skip=`<button class="btn sm ghost" id="hMx">Sla minigame over ⏭</button>`;
-    const strip=()=>`<div class="rstrip">${(d.q||[]).map((p,k)=>`<span class="chip ${k<d.i?'off':''}" style="${k===d.i&&ph==='dice'?'box-shadow:0 0 0 3px var(--gold)':''}">${av(G.players[pidOf(p)]?.n,G.players[pidOf(p)]?.c)}${esc(persOf(G,p))}</span>`).join('')}</div>`;
-    if(ph==='dice'){const c=d.cur,p=G.players[c.pid]||{};const cn=persOf(G,c.id||c.pid),tn=this.teamOf(c.pid)?`<p class="h-sub" style="margin:2px 0 0">${esc(this.teamOf(c.pid))}</p>`:'';
-      M.innerHTML=`<div class="dstage"><div class="dleft">${c.st==='wait'?dieSVG(6,'idle'):c.st==='rolling'?dieSVG(1+(Math.random()*6|0),'roll'):dieSVG(c.v,'land')}</div><div><p class="h-sub" style="margin:0">${c.st==='wait'?'Aan de beurt om te gooien':'Er is gegooid'}</p><h2 class="h-q">${av(p.n,p.c,64)} ${esc(cn)}</h2>${tn}${c.st==='wait'?'<p class="h-sub">Tik op je telefoon op Gooi!</p>':c.st==='done'?`<div class="dact ${c.f.t}"><span class="slab">${c.v}</span>${esc(c.f.x)}</div>`:'<p class="h-sub">Rollen…</p>'}</div></div>${strip()}`;
+    const strip=()=>`<div class="rstrip">${(d.q||[]).map((p,k)=>`<span class="chip ${k<d.i?'off':''}" style="${k===d.i&&ph==='dice'?'box-shadow:0 0 0 3px var(--gold)':''}">${av(PP(G,pidOf(p)).n,PP(G,pidOf(p)).c)}${esc(persOf(G,p))}</span>`).join('')}</div>`;
+    if(ph==='dice'){const c=d.cur,qm=c.pid==='qm',p=PP(G,c.pid);const cn=persOf(G,c.id||c.pid),tn=this.teamOf(c.pid)?`<p class="h-sub" style="margin:2px 0 0">${esc(this.teamOf(c.pid))}</p>`:'';
+      M.innerHTML=`<div class="dstage"><div class="dleft">${c.st==='wait'?dieSVG(6,'idle'):c.st==='rolling'?dieSVG(1+(Math.random()*6|0),'roll'):dieSVG(c.v,'land')}</div><div><p class="h-sub" style="margin:0">${c.st==='wait'?'Aan de beurt om te gooien':'Er is gegooid'}</p><h2 class="h-q">${av(p.n,p.c,64)} ${esc(cn)}</h2>${tn}${c.st==='wait'?`<p class="h-sub">${qm?'Beloning voor een goede vraag!':'Tik op je telefoon op Gooi!'}</p>`:c.st==='done'?`<div class="dact ${c.f.t}"><span class="slab">${c.v}</span>${esc(c.f.x)}</div>`:'<p class="h-sub">Rollen…</p>'}</div></div>${strip()}`;
       if(c.st==='rolling'){clearInterval(this.ri);this.ri=setInterval(()=>{const die=$('.dleft .die');if(!die||G.phase!=='dice'||!G.dice.cur||G.dice.cur.st!=='rolling'){clearInterval(this.ri);return}die.outerHTML=dieSVG(1+(Math.random()*6|0),'roll')},110)}
-      left=(c.st==='wait'?`<button class="btn sm ghost" id="hRl">Gooi voor ${esc(cn)}</button><button class="btn sm ghost" id="hSk">Sla beurt over ⏭</button>`:'');if(c.st==='done'&&c.f.t!=='mini')btns=`<button class="btn gold" id="hDn">${d.i<d.q.length-1?'Volgende gooier':'Klaar met gooien'} →</button>`}
+      if(qm&&c.st==='wait')btns='<button class="btn gold" id="hQr">🎲 Gooi!</button>';left=(c.st==='wait'?`${qm?'':`<button class="btn sm ghost" id="hRl">Gooi voor ${esc(cn)}</button>`}<button class="btn sm ghost" id="hSk">Sla beurt over ⏭</button>`:'');if(c.st==='done'&&c.f.t!=='mini')btns=`<button class="btn gold" id="hDn">${d.i<d.q.length-1?'Volgende gooier':'Klaar met gooien'} →</button>`}
     else if(ph==='dicedone'){M.innerHTML=`<h2 class="h-q">Iedereen heeft gegooid</h2>${strip()}`;btns=this.afterBtns()}
     else if(ph==='wheel'){const m=G.mini,o=m.wheel,seg=360/o.length,idx=o.indexOf(m.kind),rot=360*6+360-(idx+.5)*seg,p=G.players[m.roller]||{},inf=miniInfo(m.kind);left=skip;
       M.innerHTML=`<div class="dstage wst-${m.ws}"><div class="wheelbox"><div class="bulbs">${Array.from({length:20},(_,i)=>`<i style="transform:rotate(${i*18}deg) translateY(calc(var(--wb)*-.535));animation-delay:${(i%2)*.4}s"></i>`).join('')}</div>${wheelSVG(o,'id="hWheel"')}<svg class="pointer" viewBox="0 0 40 40"><path d="M20 38 6 6h28z" fill="#f4b73b" stroke="#2a1d00" stroke-width="2"/></svg></div>
@@ -1307,7 +1317,7 @@ Object.assign(Host,{
       left=skip;$('#hOpp').onclick=e=>{const b=e.target.closest('[data-o]');if(b)this.pickOpp('host',b.dataset.o)}}
     else if(ph==='mini'||ph==='pickact'||ph==='minires'&&G.mini.q){const m=G.mini,done=ph!=='mini';const who=m.parts.map(i=>{const st=i===m.win?'win':m.wrong.includes(i)?'bad':i in m.ans?'got':'';return`<span class="chip ${st}">${av(N(i),PP(G,i).c)}${esc(N(i))}${st==='bad'?' ✗':st==='win'?' ✓':''}</span>`}).join('');
       M.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><span class="tag" style="background:${miniInfo(m.kind).c};font-size:clamp(14px,1.3vw,20px)">${miniInfo(m.kind).n}</span>${ph==='mini'?`<span class="slab" id="mTimer" style="font-size:clamp(22px,2.4vw,36px);color:var(--gold)"></span>`:''}${m.kind==='pers'?`<span class="h-sub">voor ${esc(this.rn(m))}${m.own?'':' (geen eigen vraag, dus een gewone)'}</span>`:''}</div><h2 class="h-q ${qLen(m.q.text)}">${esc(m.q.text)}</h2><div class="opts">${m.q.opts.map((o,i)=>o?`<div class="opt ${done?(i===m.q.ok?'win':'dim'):TV.live()&&i===m.q.ok?'mgood':''}" style="background:${OCOL[i]}">${SHAPES[i]}<span>${esc(o)}</span></div>`:'').join('')}</div><div class="rstrip">${who}</div>${ph==='minires'?`<div class="dact act" style="margin-top:6px">${esc(m.txt)}</div>`:ph==='pickact'?`<p class="h-sub">Goed! ${esc(this.rn(m))} kiest nu een actie op de telefoon…</p>`:''}`;
-      if(ph==='minires'){btns=`<button class="btn gold" id="hDn">Verder →</button>`;left=this.giveBtn()}else left=skip}
+      if(ph==='minires'){btns=`<button class="btn gold" id="hDn">Verder →</button>`;left=this.giveBtn()}else left=skip;if(this.canNewQ()){const nq=`<button class="btn ${ph==='minires'&&!m.win?'':'ghost'}" id="hNq">↻ Nieuwe vraag</button>`;if(ph==='minires')btns=nq+btns;else left+=nq}}
     else if(ph==='minires'||ph==='boom'){M.innerHTML=ph==='boom'?`<div class="boom"><div class="flash"></div><div class="slab bang">BOEM!</div><h2 class="h-q" style="text-align:center;max-width:24ch">${esc(G.mini.txt)}</h2></div>`:`<h2 class="h-q">${esc(G.mini.txt||'')}</h2>`;btns=`<button class="btn gold" id="hDn">Verder →</button>`;left=this.giveBtn()}
     else if(ph==='bombset'){left=skip;M.innerHTML=`<div class="bstage"><div class="bleft">${BOMB}</div><div style="min-width:0"><p class="h-sub" style="margin:0">Minigame</p><h2 class="h-q" style="margin:4px 0 16px">Het bomspel</h2>
       <ol class="brules"><li>Ga in een kring zitten, de teams om en om.</li><li>Heb jij de bom? Zeg het antwoord hardop.</li><li>Goed? Geef de bom door naar rechts. Fout? Je krijgt een nieuwe vraag.</li><li>Ontploft hij bij jou? Dan geeft jouw team een cadeautje aan iemand naar keuze.</li></ol></div></div>`;
@@ -1318,7 +1328,7 @@ Object.assign(Host,{
     else if(ph==='swap'){const w=this.winners(),two=w.length>1||w.some(i=>G.teamMode||memOf(G.players[i]).length>1);M.innerHTML=`<div class="cdst swap"><div class="gifts"><span>🎁</span><b>⇄</b><span>🎁</span></div><h2 class="h-q" style="text-align:center;max-width:24ch">${w.map(i=>esc(N(i))).join(' en ')} ${two?'mogen':'mag'} één cadeau ruilen!</h2><div class="rstrip" style="justify-content:center">${w.map(i=>`<span class="chip">${av(N(i),PP(G,i).c)}${esc(G.teamMode?N(i):memOf(G.players[i]).join(' & '))}</span>`).join('')}</div><p class="h-sub" style="margin:0">Kies een cadeau van iemand anders en geef er een van jezelf voor terug. ${w.length>1?'Gelijkspel, dus elk team ruilt één keer. ':''}Weigeren mag niet!</p></div>`;btns=`<button class="btn ghost" id="hBk">Terug naar de eindstand</button><a class="btn gold" href="#host">Nieuwe quiz</a>`}
     if(G.paused)M.insertAdjacentHTML('beforeend','<div class="pausebar">PAUZE</div>');
     if(ph==='dice'||ph==='dicedone')left+=this.giveBtn();
-    B.innerHTML=`${left}<span class="sp"></span>${btns}`;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};on('#hRl',()=>this.roll());on('#hSk',()=>this.nextRoller());on('#hMx',()=>this.skipMini());on('#hSpin',()=>this.spin());on('#hBk',()=>this.setPhase('end'));on('#hWgo',()=>this.startMini());const dn=$('#hDn');if(dn)dn.onclick=()=>this.nextRoller();
+    B.innerHTML=`${left}<span class="sp"></span>${btns}`;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};on('#hRl',()=>this.roll());on('#hSk',()=>this.nextRoller());on('#hMx',()=>this.skipMini());on('#hSpin',()=>this.spin());on('#hNq',()=>this.newMiniQ());on('#hQr',()=>this.roll());on('#hBk',()=>this.setPhase('end'));on('#hWgo',()=>this.startMini());const dn=$('#hDn');if(dn)dn.onclick=()=>this.nextRoller();
     const en=$('#hEnd');if(en)en.onclick=()=>this.setPhase('end');const bg=$('#hBgo');if(bg)bg.onclick=()=>this.goBomb();const bo=$('#hBok');if(bo)bo.onclick=()=>this.bombJudge(true);const bn=$('#hBno');if(bn)bn.onclick=()=>this.bombJudge(false);
     const pk=$('#hBpeek');if(pk){const on=e=>{e.preventDefault();if(G.bomb&&G.bomb.q)pk.textContent='Antwoord: '+G.bomb.q.ans},off=()=>{pk.textContent='Houd ingedrukt: antwoord'};pk.addEventListener('pointerdown',on);pk.addEventListener('pointerup',off);pk.addEventListener('pointerleave',off);pk.addEventListener('pointercancel',off)}
     this.wireAfter()},
@@ -1327,8 +1337,8 @@ Object.assign(Host,{
   wireAfter(){const B=$('#hBot');B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>b.dataset.r==='pick'?this.pickRoller():this.rollStart(b.dataset.r));const nx=$('#hNext',B);if(nx&&!nx.onclick)nx.onclick=()=>this.afterDice();const sc=$('#hSc',B);if(sc&&!sc.onclick)sc.onclick=()=>this.setPhase('scores')},
   afterDice(){if(G.endBack){G.endBack=0;return this.setPhase('end')}if(G.dret!=null){const i=G.dret;G.dret=null;return this.ask(i)}const last=this.isLast();if(last)return this.setPhase('end');this.ask2(G.qi+1)},
   canGive(){return!G.inMini&&['reveal','scores','dicedone','intro','end','dice','minires','boom'].includes(G.phase)},
-  pickRoller(){if(!this.canGive()){toast('Dat kan nu niet, wacht tot deze ronde klaar is');return}const on=this.actors().filter(a=>a.on),later=['dice','minires','boom'].includes(G.phase),ppl=peopleOf(G,true),pl=G.teamMode||ppl.some(p=>p.t)?ppl:[];
-    const box=modal(`<h2 style="font-size:26px;margin-bottom:6px">Laat iemand dobbelen</h2><p class="mute" style="margin-top:0">${later?'Diegene is direct na deze beurt.':'Wie mag nu dobbelen?'}</p>${pl.length?'<label class="f">Heel team (allebei gooien)</label>':''}<div class="cgpick">${on.map(a=>`<button class="btn" data-g="${esc(a.i)}">${av(a.n,a.c)} ${esc(a.n)}</button>`).join('')||'<p class="mute">Er is niemand online.</p>'}</div>${pl.length?`<label class="f">Eén persoon</label><div class="cgpick">${pl.map(p=>`<button class="btn" data-p="${esc(p.id)}">${av(p.n,p.c)} ${esc(p.n)}</button>`).join('')}</div>`:''}<div style="text-align:right;margin-top:14px"><button class="btn ghost" data-x="1">Annuleer</button></div>`);
+  pickRoller(){if(!this.canGive()){toast('Dat kan nu niet, wacht tot deze ronde klaar is');return}const on=this.actors().filter(a=>a.on),later=['dice','minires','boom'].includes(G.phase),ppl=peopleOf(G,true),tm=G.teamMode||ppl.some(p=>p.t),pl=[...(tm?ppl:[]),{id:'qm|0',n:qmName(G)+' (quizmaster)',c:null}];
+    const box=modal(`<h2 style="font-size:26px;margin-bottom:6px">Laat iemand dobbelen</h2><p class="mute" style="margin-top:0">${later?'Diegene is direct na deze beurt.':'Wie mag nu dobbelen?'}</p>${tm?'<label class="f">Heel team (allebei gooien)</label>':''}<div class="cgpick">${on.map(a=>`<button class="btn" data-g="${esc(a.i)}">${av(a.n,a.c)} ${esc(a.n)}</button>`).join('')||'<p class="mute">Er is niemand online.</p>'}</div>${pl.length?`<label class="f">${tm?'Eén persoon':'Of jijzelf'}</label><div class="cgpick">${pl.map(p=>`<button class="btn" data-p="${esc(p.id)}">${av(p.n,p.c)} ${esc(p.n)}</button>`).join('')}</div>`:''}<div style="text-align:right;margin-top:14px"><button class="btn ghost" data-x="1">Annuleer</button></div>`);
     box.onclick=e=>{const t=e.target.closest('button');if(!t)return;closeModal();if(t.dataset.g!=null)this.giveDice(t.dataset.g);else if(t.dataset.p!=null)this.giveDice(t.dataset.p,1)}},
   giveDice(a,solo){const r=solo?[a]:this.rollersOf(a);if(!r.length){toast('Niemand van dit team is online');return}if(!this.canGive())return;
     if(['dice','minires','boom'].includes(G.phase)){if(G.mret&&G.phase!=='dice')G.mret.give=[...(G.mret.give||[]),...r];else G.dice.q.splice(G.dice.i+1,0,...r);toast((solo?persOf(G,a):PP(G,a).n)+' dobbelt hierna');this.publish();this.render();return}
@@ -1352,6 +1362,7 @@ const Spiek={me:null,
       <div class="spbtns"><button class="pbtn spno" data-v="no">✗ Fout</button><button class="pbtn spok" data-v="ok">✓ Goed</button></div>${I.last?`<p class="mute">Vorige vraag ${I.last.ok?'goed':'fout'} (${esc(I.last.a)})</p>`:''}`;
       el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b||S.paused)return;try{navigator.vibrate&&navigator.vibrate(35)}catch(x){}this.me.a={k:S.key,v:b.dataset.v};Net.push(this.me);$$('[data-v]',el).forEach(x=>x.disabled=true)};return}
     el.onclick=null;
+    if(I.k==='roll'){el.innerHTML=`<div class="big-msg"><h2>${esc(I.n)}, jij mag gooien!</h2><button class="rollbtn" id="spR">${dieSVG(5)}<span>Gooi!</span></button></div>`;$('#spR').onclick=e=>{if(S.paused)return;e.currentTarget.disabled=true;this.me.a={k:S.key,v:'roll'};Net.push(this.me)};return}
     if(I.k==='q'){el.innerHTML=`<p class="mute" style="margin:0">${esc(I.t)}</p><h2 class="p-q" style="margin:8px 0">${esc(I.q)}</h2><p class="mute" style="margin:14px 0 4px">Antwoord</p><div class="spans">${esc(I.a)}</div>`;return}
     el.innerHTML='<div class="big-msg"><h2>Spiekbriefje</h2><p class="mute">Zodra er een vraag of het bomspel is, zie je hier het antwoord.</p></div>'}};
 
